@@ -1,0 +1,5 @@
+# Shared include, never served directly
+<Files "_bootstrap.php">
+    Require all denied
+</Files>
+

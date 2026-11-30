@@ -1,7 +1,23 @@
-# Serve the Vite production build directly from this project directory.
-# Run npm run build after changing the frontend source.
+# Serve the Vite production build directly with SPA routing support.
 Options -Indexes
 RewriteEngine On
 
-RewriteRule ^(?:index\.html)?$ dist/index.html [END]
-RewriteRule ^(assets/.*|favicon\.svg)$ dist/$1 [END]
+# Allow direct access to API PHP endpoints
+RewriteRule ^api/(.*)$ api/$1 [L]
+
+# Allow direct access to uploaded files
+RewriteRule ^uploads/(.*)$ uploads/$1 [L]
+
+# Serve assets and favicon from dist directly
+RewriteRule ^assets/(.*)$ dist/assets/$1 [L]
+RewriteRule ^favicon\.svg$ dist/favicon.svg [L]
+RewriteRule ^.+/assets/(.*)$ dist/assets/$1 [L]
+RewriteRule ^.+/favicon\.svg$ dist/favicon.svg [L]
+
+# Always serve dist/index.html for root and index.html
+RewriteRule ^(?:index\.html)?$ dist/index.html [L]
+
+# SPA fallback: Route all sub-paths (/login, /dashboard, /register, etc.) to dist/index.html
+RewriteCond %{REQUEST_URI} !^/[^/]+/api/
+RewriteCond %{REQUEST_URI} !^/[^/]+/uploads/
+RewriteRule ^.*$ dist/index.html [L]

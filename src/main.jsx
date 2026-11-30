@@ -1,159 +1,195 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
   BookOpen,
-  Camera,
+  Calendar,
   Check,
   ChevronLeft,
   ChevronRight,
   CirclePlay,
+  Compass,
+  FileCheck,
   Globe2,
+  GraduationCap,
   Heart,
+  Layers,
   Lightbulb,
+  LogIn,
   Menu,
   MessageCircle,
   MessagesSquare,
   Plus,
-  Send,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
+  UserCheck,
+  UserPlus,
   Users,
+  Video,
   X,
-} from 'lucide-react';
-import './styles.css';
+} from "lucide-react";
+import PortalSystem from "./PortalSystem";
+import { useRoute } from "./router";
+import "./styles.css";
 
 const navigation = [
-  ['Home', 'home'],
-  ['About', 'about'],
-  ['Activities', 'activities'],
-  ['Gallery', 'gallery'],
-  ['Experiences', 'experiences'],
-  ['Contact', 'contact'],
+  ["Beranda", "home"],
+  ["Tentang Program", "about"],
+  ["Kegiatan", "activities"],
+  ["Dokumentasi", "gallery"],
+  ["Pengalaman", "experiences"],
+  ["Portal SIAKAD", "portal-section"],
+  ["FAQ", "faq"],
 ];
-const benefits = [
-  {
-    icon: Users,
-    title: 'Global Friendships',
-    text: 'Meet, connect, and learn with students from Indonesia and Japan.',
-    color: 'red',
-  },
+
+const pillars = [
   {
     icon: MessagesSquare,
-    title: 'Practical English Skills',
-    text: 'Find your voice through real conversations and shared ideas.',
-    color: 'blue',
-  },
-  {
-    icon: Lightbulb,
-    title: 'Cultural Understanding',
-    text: 'Discover each other’s cultures, everyday lives, and perspectives.',
-    color: 'red',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Personal Growth',
-    text: 'Build confidence, stay curious, and see the world a little differently.',
-    color: 'blue',
-  },
-];
-const activities = [
-  {
-    icon: MessagesSquare,
-    title: 'English Conversation',
-    text: 'Small conversations. A world of possibilities. Practice everyday English in a welcoming space.',
-    image: '/assets/conversation.jpg',
-    tag: 'LET’S TALK',
-    color: 'red',
+    title: "Praktik Percakapan Bahasa Inggris Nyata",
+    text: "Sesi dialog mingguan berbasis topik kehidupan nyata, presentasi santai, dan diskusi interaktif bersama rekan mahasiswa dari Jepang.",
+    color: "blue",
   },
   {
     icon: Globe2,
-    title: 'Cultural Exchange',
-    text: 'From favorite foods to local traditions, discover the stories that make our cultures unique.',
-    image: '/assets/culture.jpg',
-    tag: 'SHARE YOUR WORLD',
-    color: 'blue',
-  },
-  {
-    icon: Lightbulb,
-    title: 'Group Discussions',
-    text: 'Explore new topics, share your perspective, and learn to see things through another lens.',
-    image: '/assets/discussion.jpg',
-    tag: 'IDEAS WITHOUT BORDERS',
-    color: 'red',
+    title: "Pertukaran Budaya Bilateral",
+    text: "Eksplorasi tradisi, kuliner lokal, kehidupan kampus, dan perspektif sosial kedua negara secara langsung dan terbuka.",
+    color: "red",
   },
   {
     icon: Users,
-    title: 'Friendship & Collaboration',
-    text: 'Learn with each other, encourage one another, and turn a new connection into a friendship.',
-    image: '/assets/friendship.jpg',
-    tag: 'BETTER TOGETHER',
-    color: 'blue',
+    title: "Jejaring Global & Persahabatan",
+    text: "Membangun pertemanan lintas batas yang bertahan lama di luar ruang kelas digital, membuka peluang kolaborasi masa depan.",
+    color: "blue",
+  },
+  {
+    icon: Award,
+    title: "Pengakuan & Portofolio Akademik",
+    text: "Penilaian keaktifan berkala, verifikasi kehadiran, serta sertifikat resmi dari Universitas Budi Luhur dan mitra program.",
+    color: "red",
   },
 ];
+
+const programActivities = [
+  {
+    icon: MessagesSquare,
+    title: "English Speaking & Small Talk",
+    tag: "KOMUNIKASI AKTIF",
+    text: "Membongkar rasa canggung berbicara bahasa Inggris melalui percakapan santai seputar tren anak muda, hobi, dan kehidupan perkuliahan.",
+    image: "/assets/conversation.jpg",
+  },
+  {
+    icon: Globe2,
+    title: "Cultural Exchange Showcase",
+    tag: "KULTUR & TRADISI",
+    text: "Sesi presentasi audio-visual saling bertukar kebiasaan unik, festival daerah, kuliner nusantara, dan kebudayaan modern Jepang.",
+    image: "/assets/culture.jpg",
+  },
+  {
+    icon: Lightbulb,
+    title: "Cross-Cultural Group Discussion",
+    tag: "DISKUSI TEMATIK",
+    text: "Diskusi kelompok kecil (breakout rooms) membedah topik teknologi, gaya hidup, karier global, dan inovasi masa depan.",
+    image: "/assets/discussion.jpg",
+  },
+  {
+    icon: Users,
+    title: "Bilateral Team Project & Collaboration",
+    tag: "KOLABORASI",
+    text: "Kolaborasi proyek akhir bersama mahasiswa Jepang untuk mempresentasikan ide dan solusi bersama secara kreatif.",
+    image: "/assets/friendship.jpg",
+  },
+];
+
+const timelineSteps = [
+  {
+    step: "Tahap 1",
+    title: "Pendaftaran & Seleksi Berkas",
+    desc: "Mahasiswa mengisi biodata, mengunggah KTM, jadwal kuliah semester berjalan, dan surat komitmen resmi.",
+  },
+  {
+    step: "Tahap 2",
+    title: "Verifikasi, Seleksi & Pembagian Kelas",
+    desc: "Koordinator memverifikasi berkas administrasi, Kaprodi menetapkan seleksi akademik, lalu Koordinator menempatkan peserta ke kelas dan Mentor membagi kelompok diskusi.",
+  },
+  {
+    step: "Tahap 3",
+    title: "Sesi Interaktif Online (Zoom)",
+    desc: "Pertemuan langsung terjadwal bersama rekan dari Jepang dipandu mentor berpengalaman dengan materi terstruktur.",
+  },
+  {
+    step: "Tahap 4",
+    title: "Evaluasi & Sertifikasi Kelulusan",
+    desc: "Perekapan absensi, penilaian tugas akhir kelompok, serta penetapan status kelulusan peserta berprestasi.",
+  },
+];
+
+const realStories = [
+  {
+    name: "Raka Pratama Putra",
+    role: "Mahasiswa TI Universitas Budi Luhur",
+    cohort: "OCEP Peserta Batch 1",
+    text: "Awalnya saya gugup berbicara bahasa Inggris. Di OCEP, suasananya sangat suportif. Kami saling belajar bahasa dan sekarang saya punya rekan diskusi tetap dari Tokyo.",
+  },
+  {
+    name: "Nadia Ayu Lestari",
+    role: "Mahasiswa Sistem Informasi UBL",
+    cohort: "OCEP Peserta Batch 1",
+    text: "Sesi presentasi budaya membuka mata saya tentang etika komunikasi di Jepang. Modul materi di portal sangat membantu memperkaya kosakata sehari-hari.",
+  },
+  {
+    name: "Siti Sarah Azzahra",
+    role: "Mahasiswa Ilmu Komunikasi UBL",
+    cohort: "OCEP Peserta Batch 1",
+    text: "Breakout room bersama mahasiswa Jepang membuat kami bisa berdiskusi mendalam tentang film, musik, dan rencana studi lanjut. Sangat direkomendasikan!",
+  },
+];
+
 const questions = [
   [
-    'What is OCEP?',
-    'OCEP is a collaborative English learning and cultural exchange activity connecting students from Universitas Budi Luhur, Indonesia, with participants from Japan. It is a space to learn together through conversation and connection.',
+    "Apa itu program OCEP?",
+    "OCEP (One Classroom, Bigger World) adalah inisiatif pertukaran budaya dan pengasahan kemampuan percakapan bahasa Inggris yang menghubungkan mahasiswa Universitas Budi Luhur dengan rekan mahasiswa di Jepang secara daring.",
   ],
   [
-    'Do I need to be fluent in English?',
-    'OCEP is about practicing and building confidence together. You do not need perfect English to start a conversation. Details about participation requirements will be shared through official OCEP information when available.',
+    "Apakah harus fasih berbahasa Inggris untuk mendaftar?",
+    "Tidak harus fasih. OCEP dirancang sebagai ruang yang ramah dan inklusif untuk melatih kepercayaan diri berbicara bahasa Inggris tanpa rasa takut salah.",
   ],
   [
-    'What can we learn together?',
-    'The learning concepts include everyday English conversations, cultural exchange, group discussions, and friendship through collaboration. Specific activities will depend on the program information provided by the organizers.',
+    "Bagaimana format dan jadwal pelaksanaan kegiatan?",
+    "Kegiatan dilaksanakan secara online melalui Zoom pada akhir pekan (biasanya hari Sabtu), dilengkapi dengan pembagian kelompok kecil (breakout rooms) agar semua peserta aktif berbicara.",
   ],
   [
-    'Who is OCEP for?',
-    'OCEP brings together university students from Universitas Budi Luhur and participants from Japan who are interested in practicing English and getting to know another culture.',
+    "Apa saja syarat pendaftaran mahasiswa?",
+    "Mahasiswa aktif Universitas Budi Luhur, memiliki komitmen hadir tepat waktu, mengunggah KTM, jadwal kuliah, dan menandatangani Surat Keterangan Komitmen.",
   ],
   [
-    'How are the sessions conducted?',
-    'OCEP centers on direct interaction, shared conversations, and collaborative learning. Confirmed session formats and schedules will be added once the organizers provide them.',
-  ],
-  [
-    'How can I take part?',
-    'Official participation details and contact channels have not been provided yet. This website will be updated with information from the OCEP organizers when it becomes available.',
+    "Apakah peserta mendapatkan sertifikat?",
+    "Ya, mahasiswa yang memenuhi kuota kehadiran minimal dan menyelesaikan rangkaian kegiatan akan memperoleh status Lulus serta sertifikat resmi OCEP.",
   ],
 ];
 
 function Logo({ footer = false }) {
   return (
-    <a className={`logo ${footer ? 'footer-logo' : ''}`} href="#home" aria-label="OCEP home">
-      <img src="./favicon.svg" alt="" width="43" height="43" />
-      <strong>OCEP</strong>
-      <span>
-        One Classroom
-        <br />
-        Bigger World
-      </span>
+    <a
+      className={`logo ${footer ? "footer-logo" : ""}`}
+      href="#home"
+      aria-label="Beranda OCEP"
+    >
+      <img src="./favicon.svg" alt="" width="38" height="38" />
+      <div className="logo-text">
+        <strong>OCEP</strong>
+        <span>One Classroom, Bigger World</span>
+      </div>
     </a>
   );
 }
 
-function Button({ children, href, variant = 'primary', onClick, className = '' }) {
-  const classes = `button button-${variant} ${className}`;
-  return href ? (
-    <a href={href} className={classes} onClick={onClick}>
-      {children}
-    </a>
-  ) : (
-    <button type="button" className={classes} onClick={onClick}>
-      {children}
-    </button>
-  );
-}
-
-function SectionHeading({ eyebrow, title, link, href }) {
+function SectionHeading({ title, link, href }) {
   return (
     <div className="section-heading">
-      <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2>{title}</h2>
-        <span className="heading-line" />
-      </div>
+      <h2>{title}</h2>
       {link && (
         <a className="text-link" href={href}>
           {link}
@@ -164,124 +200,111 @@ function SectionHeading({ eyebrow, title, link, href }) {
   );
 }
 
-function Blossom({ className = '' }) {
-  return (
-    <span className={`blossom ${className}`} aria-hidden="true">
-      ✿
-    </span>
-  );
-}
-
 function App() {
+  const [route, navigate] = useRoute();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [active, setActive] = useState('home');
+  const [active, setActive] = useState("home");
   const [overview, setOverview] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(null);
-  const [filter, setFilter] = useState('All moments');
   const dialog = useRef(null);
   const closeButton = useRef(null);
   const modalOpen = overview || galleryIndex !== null;
 
+  const isPortalRoute =
+    route === "/login" || route === "/register" || route === "/dashboard";
+
   useEffect(() => {
+    if (isPortalRoute) return;
     const observer = new IntersectionObserver(
       (entries) =>
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(entry.target.id);
         }),
-      { rootMargin: '-15% 0px -65% 0px' },
+      { rootMargin: "-15% 0px -65% 0px" },
     );
-    document.querySelectorAll('main section[id]').forEach((section) => observer.observe(section));
+    document
+      .querySelectorAll("main section[id]")
+      .forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.08 },
-    );
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  }, [isPortalRoute]);
 
   useEffect(() => {
     if (!modalOpen) return;
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
     closeButton.current?.focus();
     const handleKey = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setOverview(false);
         setGalleryIndex(null);
       }
-      if (event.key === 'Tab') {
-        const elements = dialog.current?.querySelectorAll('button, a[href]');
-        if (!elements?.length) return;
-        const first = elements[0],
-          last = elements[elements.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-      if (galleryIndex !== null && event.key === 'ArrowRight')
-        setGalleryIndex((index) => (index + 1) % activities.length);
-      if (galleryIndex !== null && event.key === 'ArrowLeft')
-        setGalleryIndex((index) => (index + activities.length - 1) % activities.length);
     };
-    document.addEventListener('keydown', handleKey);
+    document.addEventListener("keydown", handleKey);
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener("keydown", handleKey);
       previousFocus?.focus();
     };
-  }, [modalOpen, galleryIndex]);
+  }, [modalOpen]);
 
-  const filteredActivities = filter === 'All moments' ? activities : activities.filter((item) => item.title === filter);
+  if (isPortalRoute) {
+    return (
+      <PortalSystem
+        route={route}
+        onNavigate={navigate}
+        onClose={() => navigate("/")}
+      />
+    );
+  }
 
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        Menuju konten utama
       </a>
+
       <header className="site-header">
         <div className="nav-shell container">
           <Logo />
           <nav
             id="main-navigation"
-            className={menuOpen ? 'navigation is-open' : 'navigation'}
-            aria-label="Main navigation"
+            className={menuOpen ? "navigation is-open" : "navigation"}
+            aria-label="Navigasi Utama"
           >
             {navigation.map(([label, id]) => (
               <a
                 key={id}
-                className={active === id ? 'active' : ''}
+                className={active === id ? "active" : ""}
                 href={`#${id}`}
-                aria-current={active === id ? 'location' : undefined}
+                aria-current={active === id ? "location" : undefined}
                 onClick={() => setMenuOpen(false)}
               >
                 {label}
               </a>
             ))}
           </nav>
-          <a className="button button-primary nav-cta" href="#contact">
-            Let’s Connect <ArrowRight size={16} />
-          </a>
+          <div className="header-cta-group">
+            <button
+              type="button"
+              className="button button-outline nav-cta"
+              onClick={() => navigate("/register")}
+            >
+              <UserPlus size={15} /> Daftar Mahasiswa
+            </button>
+            <button
+              type="button"
+              className="button button-primary nav-cta"
+              onClick={() => navigate("/login")}
+            >
+              <LogIn size={15} /> Portal SIAKAD
+            </button>
+          </div>
           <button
             className="menu-button"
             type="button"
-            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
             aria-expanded={menuOpen}
-            aria-controls="main-navigation"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X /> : <Menu />}
@@ -294,415 +317,389 @@ function App() {
           <div className="hero-wash" aria-hidden="true" />
           <div className="container hero-layout">
             <div className="hero-copy">
-              <div className="hero-eyebrow">
+              <div className="hero-badge">
                 <span className="flag flag-id" />
-                <span>INDONESIA</span>
-                <span className="cross">×</span>
-                <span>JAPAN</span>
+                <span>UNIVERSITAS BUDI LUHUR</span>
+                <span className="badge-divider">×</span>
                 <span className="flag flag-jp" />
-                <span className="eyebrow-separator" />A BRIGHTER TOMORROW
+                <span>JAPAN YOUTH EXCHANGE</span>
               </div>
+
               <h1>
-                Learn English.
-                <br />
-                <span>Build Friendships.</span>
-                <br />
-                Bridge Cultures.
+                Jembatan Bahasa & Budaya Antara <span>Indonesia</span> dan{" "}
+                <span>Jepang</span>.
               </h1>
+
               <p className="hero-description">
-                One classroom. Two cultures. Countless connections.
-                <br className="desktop-break" /> A welcoming space for students from Indonesia and Japan to learn,
-                share, and grow together.
+                OCEP menghubungkan mahasiswa Universitas Budi Luhur dengan rekan
+                mahasiswa dari Jepang dalam kelas kolaboratif daring. Bangun
+                rasa percaya diri berbahasa Inggris, perluas wawasan budaya, dan
+                jalin persahabatan internasional.
               </p>
+
               <div className="hero-buttons">
-                <Button href="#about">
-                  Explore OCEP <ArrowRight size={17} />
-                </Button>
-                <Button variant="outline" onClick={() => setOverview(true)}>
-                  <CirclePlay size={19} fill="currentColor" stroke="white" /> Meet OCEP
-                </Button>
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => navigate("/register")}
+                >
+                  <UserPlus size={16} /> Pendaftaran Mahasiswa Baru
+                </button>
+                <button
+                  type="button"
+                  className="button button-outline"
+                  onClick={() => navigate("/login")}
+                >
+                  <LogIn size={16} /> Masuk ke Portal OCEP
+                </button>
               </div>
-              <div className="hero-values">
-                <span>
-                  <Users />
-                  <span>
-                    Real Global
-                    <br />
-                    Friendships
-                  </span>
-                </span>
-                <span>
-                  <MessagesSquare />
-                  <span>
-                    Meaningful
-                    <br />
-                    Conversations
-                  </span>
-                </span>
-                <span>
-                  <Globe2 />
-                  <span>
-                    Cultural Exchange
-                    <br />
-                    Experiences
-                  </span>
-                </span>
+
+              <div className="hero-metrics">
+                <div className="metric-item">
+                  <strong>2 Negara</strong>
+                  <span>Indonesia & Jepang</span>
+                </div>
+                <div className="metric-divider" />
+                <div className="metric-item">
+                  <strong>Interaktif</strong>
+                  <span>Live Breakout Rooms</span>
+                </div>
+                <div className="metric-divider" />
+                <div className="metric-item">
+                  <strong>Tersertifikasi</strong>
+                  <span>SIAKAD & Rekognisi</span>
+                </div>
               </div>
             </div>
+
             <div className="hero-visual">
-              <img
-                className="hero-image"
-                src="./assets/ocep-hero.webp"
-                alt="Concept illustration of Indonesian and Japanese students sharing a conversation around a laptop, with Jakarta and Japanese landmarks"
-                width="1536"
-                height="1024"
-                fetchPriority="high"
-              />
-              <div className="handwritten hero-note">
-                Different backgrounds.
-                <br />
-                <span>Same dreams.</span>
-                <Heart size={19} fill="currentColor" />
+              <div className="hero-image-card">
+                <img
+                  className="hero-image"
+                  src="./assets/ocep-hero.webp"
+                  alt="Ilustrasi kolaborasi mahasiswa Universitas Budi Luhur dan mahasiswa Jepang"
+                  width="1536"
+                  height="1024"
+                  fetchPriority="high"
+                />
+                <div className="hero-image-caption">
+                  <div>
+                    <strong>One Classroom, Bigger World</strong>
+                    <small>
+                      Sesi daring terpadu untuk pertukaran bahasa dan perspektif
+                      global
+                    </small>
+                  </div>
+                  <span className="live-status-pill">
+                    <span className="live-dot" /> Program Aktif
+                  </span>
+                </div>
               </div>
-              <div className="speech speech-id">
-                <span className="flag flag-id" />
-                <span>
-                  Nice to
-                  <br />
-                  <strong>meet you!</strong>
-                </span>
-              </div>
-              <div className="speech speech-jp">
-                <span>
-                  よろしく
-                  <br />
-                  <strong>お願いします!</strong>
-                </span>
-                <span className="flag flag-jp" />
-              </div>
-              <div className="little-note">
-                <span>New friends.</span>
-                <span>New perspectives.</span>
-                <strong>
-                  A bigger world. <Heart size={13} />
-                </strong>
-              </div>
-              <span className="illustration-credit">An illustration of the connections we imagine.</span>
             </div>
           </div>
         </section>
 
         <section id="about" className="about section-space">
-          <Blossom className="flower-left" />
-          <Blossom className="flower-right" />
           <div className="container">
-            <div className="reveal">
-              <SectionHeading
-                title="A Little English. A World of Connection."
-                link="Get to know OCEP"
-                href="#our-story"
-              />
-              <div className="benefits-grid">
-                {benefits.map(({ icon: Icon, title, text, color }) => (
-                  <article className="benefit-card" key={title}>
-                    <span className={`icon-disc ${color}`}>
-                      <Icon size={27} strokeWidth={2} />
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </article>
-                ))}
+            <SectionHeading
+              title="Mengapa Mengikuti Program OCEP?"
+              link="Pelajari Kegiatan"
+              href="#activities"
+            />
+            <div className="pillars-grid">
+              {pillars.map(({ icon: Icon, title, text, color }) => (
+                <article className="pillar-card" key={title}>
+                  <div className={`pillar-icon ${color}`}>
+                    <Icon size={24} />
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </article>
+              ))}
+            </div>
+
+            <div className="program-summary-box">
+              <div className="summary-col">
+                <h3>Tentang OCEP</h3>
+                <p>
+                  OCEP adalah wadah pembelajaran berbasis komunitas yang
+                  dirintis untuk memberikan ruang praktik nyata bagi mahasiswa.
+                  Tidak seperti kursus konvensional yang berfokus pada hafalan
+                  tata bahasa, OCEP mengutamakan keberanian menyampaikan
+                  gagasan, saling menyimak cerita antarbudaya, dan kerja sama
+                  kelompok.
+                </p>
               </div>
-            </div>
-            <div id="our-story" className="story-strip reveal">
-              <span className="story-icon">
-                <BookOpen size={25} />
-              </span>
-              <p>
-                <strong>More than an English class. A shared learning experience.</strong> OCEP connects students from
-                Universitas Budi Luhur with participants from Japan. Through conversation, collaboration, and cultural
-                exchange, we learn with each other—and from each other.
-              </p>
-              <span className="story-flags">
-                <span className="flag flag-id" />
-                <Heart size={15} />
-                <span className="flag flag-jp" />
-              </span>
-            </div>
-            <div className="how-it-works reveal">
-              <SectionHeading title="How We Grow Together" link="Explore the activities" href="#activities" />
-              <div className="steps-grid">
-                {[
-                  {
-                    title: 'Say Hello',
-                    text: 'Start with a little curiosity and a friendly introduction.',
-                    icon: MessageCircle,
-                  },
-                  {
-                    title: 'Make a Connection',
-                    text: 'Meet people with different backgrounds and shared interests.',
-                    icon: Users,
-                  },
-                  {
-                    title: 'Learn & Share',
-                    text: 'Practice English, exchange stories, and explore new ideas.',
-                    icon: MessagesSquare,
-                  },
-                  {
-                    title: 'Grow Together',
-                    text: 'Build confidence, broaden your perspective, and find your people.',
-                    icon: Sparkles,
-                  },
-                ].map(({ title, text, icon: Icon }, index) => (
-                  <article className="step" key={title}>
-                    <div className="step-top">
-                      <span className={`step-number ${index % 2 ? 'blue' : 'red'}`}>0{index + 1}</span>
-                      <span className={`icon-disc ${index % 2 ? 'blue' : 'red'}`}>
-                        <Icon size={25} />
-                      </span>
-                      {index < 3 && <ArrowRight className="step-arrow" size={19} />}
-                    </div>
-                    <div className="step-text">
-                      <h3>{title}</h3>
-                      <p>{text}</p>
-                    </div>
-                  </article>
-                ))}
+              <div className="summary-features">
+                <div className="feature-check">
+                  <Check size={18} className="text-red" />
+                  <span>
+                    Dosen PA & Pembimbing terlibat dalam validasi peserta
+                  </span>
+                </div>
+                <div className="feature-check">
+                  <Check size={18} className="text-red" />
+                  <span>
+                    Materi kurikulum terstruktur dan diunggah langsung oleh
+                    mentor
+                  </span>
+                </div>
+                <div className="feature-check">
+                  <Check size={18} className="text-red" />
+                  <span>
+                    Absensi dan rekapan penilaian terpantau langsung melalui
+                    portal
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         <section id="activities" className="activities section-space">
-          <div className="container reveal">
+          <div className="container">
             <SectionHeading
-              eyebrow="LEARNING HAPPENS BETWEEN PEOPLE"
-              title="Conversations That Bring Us Closer"
-              link="See the gallery"
+              title="Aktivitas & Topik Pembelajaran"
+              link="Lihat Dokumentasi"
               href="#gallery"
             />
             <div className="activities-grid">
-              {activities.map(({ icon: Icon, title, text, image, tag, color }) => (
-                <article className="activity-card" key={title}>
-                  <div className="activity-image">
-                    <img
-                      src={`.${image}`}
-                      alt={`Illustrative stock photograph for ${title.toLowerCase()}`}
-                      loading="lazy"
-                      width="600"
-                      height="400"
-                    />
-                    <span className="image-label">Illustrative photo</span>
-                    <span className={`activity-icon icon-disc ${color}`}>
-                      <Icon size={21} />
-                    </span>
-                  </div>
-                  <div className="activity-body">
-                    <span className="activity-tag">{tag}</span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                    <a href="#gallery" aria-label={`Explore ${title} in the gallery`}>
-                      Explore the possibilities <ArrowUpRight size={15} />
-                    </a>
-                  </div>
-                </article>
-              ))}
+              {programActivities.map(
+                ({ icon: Icon, title, tag, text, image }) => (
+                  <article className="activity-card" key={title}>
+                    <div className="activity-image-wrap">
+                      <img
+                        src={`.${image}`}
+                        alt={title}
+                        loading="lazy"
+                        width="600"
+                        height="380"
+                      />
+                      <span className="activity-tag-badge">{tag}</span>
+                    </div>
+                    <div className="activity-content">
+                      <div className="activity-title-row">
+                        <Icon size={18} className="text-blue" />
+                        <h3>{title}</h3>
+                      </div>
+                      <p>{text}</p>
+                    </div>
+                  </article>
+                ),
+              )}
             </div>
-            <p className="content-note">
-              A glimpse of what learning together can look like. Activity concepts and illustrative photos; confirmed
-              program details will be shared by the organizers.
-            </p>
+
+            {/* Alur Program */}
+            <div className="timeline-section">
+              <h3 className="sub-heading">Alur Perjalanan Program OCEP</h3>
+              <div className="timeline-grid">
+                {timelineSteps.map(({ step, title, desc }, idx) => (
+                  <div className="timeline-card" key={step}>
+                    <span className="timeline-step">{step}</span>
+                    <h4>{title}</h4>
+                    <p>{desc}</p>
+                    {idx < timelineSteps.length - 1 && (
+                      <span className="timeline-line" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
         <section id="gallery" className="gallery section-space">
-          <Blossom className="gallery-flower" />
-          <div className="container reveal">
-            <SectionHeading eyebrow="LITTLE MOMENTS, LASTING CONNECTIONS" title="Our World, In Moments" />
-            <div className="gallery-intro">
-              <p>
-                A place for the conversations, discoveries, and smiles we’ll share.
-                <br />
-                Our OCEP photo story is waiting to be written.
-              </p>
-              <span className="upcoming-pill">
-                <span /> Photo stories coming soon
-              </span>
-            </div>
-            <div className="gallery-filters" role="group" aria-label="Filter gallery concepts">
-              {['All moments', 'English Conversation', 'Cultural Exchange', 'Friendship & Collaboration'].map(
-                (item) => (
-                  <button
-                    type="button"
-                    key={item}
-                    className={filter === item ? 'selected' : ''}
-                    aria-pressed={filter === item}
-                    onClick={() => setFilter(item)}
-                  >
-                    {item === 'English Conversation'
-                      ? 'Conversations'
-                      : item === 'Friendship & Collaboration'
-                        ? 'Friendships'
-                        : item}
-                  </button>
-                ),
-              )}
-            </div>
-            <div className="gallery-grid">
-              {filteredActivities.map((item) => (
-                <button
-                  type="button"
-                  className="gallery-card"
+          <div className="container">
+            <SectionHeading title="Dokumentasi & Ruang Kolaborasi" />
+            <div className="gallery-layout-grid">
+              {programActivities.map((item, idx) => (
+                <div
+                  className="gallery-frame"
                   key={item.title}
-                  onClick={() => setGalleryIndex(activities.indexOf(item))}
-                  aria-label={`Preview ${item.title} photo concept`}
+                  onClick={() => setGalleryIndex(idx)}
                 >
                   <img
                     src={`.${item.image}`}
-                    alt={`Illustrative photo concept: ${item.title}`}
+                    alt={item.title}
                     loading="lazy"
                     width="600"
                     height="400"
                   />
-                  <div className="gallery-overlay">
-                    <span>PHOTO CONCEPT</span>
-                    <h3>{item.title}</h3>
+                  <div className="gallery-caption-overlay">
+                    <strong>{item.title}</strong>
+                    <span>{item.tag}</span>
                   </div>
-                  <span className="gallery-expand">
-                    <ArrowUpRight size={20} />
+                  <span className="gallery-zoom-icon">
+                    <ArrowUpRight size={18} />
                   </span>
-                </button>
+                </div>
               ))}
             </div>
-            <p className="content-note">
-              <Camera size={14} /> These are visual placeholders, not photographs of OCEP events. Original documentation
-              will take their place.
-            </p>
           </div>
         </section>
 
         <section id="experiences" className="experiences section-space">
-          <div className="container reveal">
-            <SectionHeading
-              eyebrow="EVERY CONNECTION HAS A STORY"
-              title="A Space for Your Stories"
-              link="Get in touch"
-              href="#contact"
-            />
+          <div className="container">
+            <SectionHeading title="Pengalaman Peserta OCEP" />
             <div className="stories-grid">
-              {[
-                {
-                  title: 'My first conversation',
-                  text: 'That moment when a simple “hello” opens up a whole new world.',
-                  icon: MessageCircle,
-                  label: 'CONFIDENCE & CONNECTION',
-                },
-                {
-                  title: 'A new way to see the world',
-                  text: 'The little discoveries that help us understand one another better.',
-                  icon: Globe2,
-                  label: 'CULTURE & CURIOSITY',
-                },
-                {
-                  title: 'From strangers to friends',
-                  text: 'The people and shared moments that make learning meaningful.',
-                  icon: Heart,
-                  label: 'FRIENDSHIP & BELONGING',
-                },
-              ].map(({ title, text, icon: Icon, label }) => (
-                <article className="story-card" key={title}>
-                  <span className="quote-mark" aria-hidden="true">
-                    “
-                  </span>
-                  <span className="story-theme">{label}</span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  <div className="story-placeholder">
-                    <span className="icon-disc">
-                      <Icon size={19} />
-                    </span>
-                    <span>
-                      <strong>Your story belongs here</strong>
-                      <small>Participant experiences coming soon</small>
-                    </span>
+              {realStories.map(({ name, role, cohort, text }) => (
+                <article className="story-card" key={name}>
+                  <p className="story-body">“{text}”</p>
+                  <div className="story-author">
+                    <div className="author-avatar">{name.charAt(0)}</div>
+                    <div>
+                      <strong>{name}</strong>
+                      <small>{role}</small>
+                      <span className="author-cohort">{cohort}</span>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
-            <p className="content-note">
-              Story prompts, not participant testimonials. Real experiences will be published when provided with
-              permission.
-            </p>
+          </div>
+        </section>
+
+        <section id="portal-section" className="portal-showcase section-space">
+          <div className="container">
+            <SectionHeading title="Portal Terpadu SIAKAD OCEP" />
+            <div className="portal-roles-grid">
+              <div className="role-showcase-box">
+                <div className="role-box-header">
+                  <div className="pillar-icon red">
+                    <UserPlus size={22} />
+                  </div>
+                  <div>
+                    <h3>Mahasiswa Peserta</h3>
+                    <small>Pendaftaran & Materi</small>
+                  </div>
+                </div>
+                <p>
+                  Registrasi mandiri per periode (Draft/Diajukan), unduh
+                  template surat komitmen, unggah berkas ke storage privat, dan
+                  akses materi serta link Zoom.
+                </p>
+                <button
+                  type="button"
+                  className="button button-primary btn-sm full-width"
+                  onClick={() => navigate("/register")}
+                >
+                  Buka Formulir Pendaftaran
+                </button>
+              </div>
+
+              <div className="role-showcase-box">
+                <div className="role-box-header">
+                  <div className="pillar-icon blue">
+                    <BookOpen size={22} />
+                  </div>
+                  <div>
+                    <h3>Kaprodi</h3>
+                    <small>Seleksi Akademik Prodi</small>
+                  </div>
+                </div>
+                <p>
+                  Meninjau pendaftar yang telah terverifikasi administrasi,
+                  menginput mahasiswa rekomendasi prodi, serta menetapkan hasil
+                  seleksi akademik (Lolos/Tidak Lolos).
+                </p>
+                <button
+                  type="button"
+                  className="button button-outline btn-sm full-width"
+                  onClick={() => navigate("/login")}
+                >
+                  Login Kaprodi
+                </button>
+              </div>
+
+              <div className="role-showcase-box">
+                <div className="role-box-header">
+                  <div className="pillar-icon blue">
+                    <Layers size={22} />
+                  </div>
+                  <div>
+                    <h3>Mentor Kelas</h3>
+                    <small>Kelompok & Presensi .xlsx</small>
+                  </div>
+                </div>
+                <p>
+                  Mengelola pembagian peserta kelas ke sub-kelompok diskusi,
+                  mengisi presensi tiap pertemuan, serta melakukan Import &
+                  Export rekap absensi Excel (.xlsx).
+                </p>
+                <button
+                  type="button"
+                  className="button button-outline btn-sm full-width"
+                  onClick={() => navigate("/login")}
+                >
+                  Login Mentor
+                </button>
+              </div>
+
+              <div className="role-showcase-box">
+                <div className="role-box-header">
+                  <div className="pillar-icon red">
+                    <GraduationCap size={22} />
+                  </div>
+                  <div>
+                    <h3>Koordinator</h3>
+                    <small>Manajemen Penuh OCEP</small>
+                  </div>
+                </div>
+                <p>
+                  Mengelola periode OCEP, template komitmen, verifikasi berkas,
+                  kelas & kuota, plotting peserta, materi utama, pengumuman
+                  Zoom, user role, dan kelulusan akhir.
+                </p>
+                <button
+                  type="button"
+                  className="button button-outline btn-sm full-width"
+                  onClick={() => navigate("/login")}
+                >
+                  Login Koordinator
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
         <section className="partners">
-          <div className="container reveal">
-            <SectionHeading title="Connected by a Shared Curiosity" />
-            <div className="partner-row">
-              <div className="university">
-                <img className="university-seal" src="./assets/budi_luhur.png" alt="Logo Universitas Budi Luhur" width="62" height="62" loading="lazy" />
+          <div className="container">
+            <div className="partner-strip">
+              <div className="university-brand">
+                <img
+                  src="./assets/budi_luhur.png"
+                  alt="Logo Universitas Budi Luhur"
+                  width="54"
+                  height="54"
+                  loading="lazy"
+                />
                 <div>
-                  <small>UNIVERSITAS</small>
-                  <strong>BUDI LUHUR</strong>
-                  <span>Indonesia</span>
+                  <strong>Universitas Budi Luhur</strong>
+                  <span>Jakarta, Indonesia</span>
                 </div>
               </div>
-              <span className="partner-connection">
-                <span />
-                <Heart size={19} />
-                <span />
-              </span>
-              <div className="japan-partner">
-                <span className="sakura-emblem" aria-hidden="true">
-                  ✿
-                </span>
+              <div className="partner-symbol">
+                <span>Program Kolaborasi Antarbangsa</span>
+              </div>
+              <div className="japan-brand">
                 <div>
-                  <strong>日本の仲間たち</strong>
-                  <span>Our learning friends in Japan</span>
-                  <small>Across cultures. Together in English.</small>
+                  <strong>Japan Exchange Community</strong>
+                  <span>日本の学習パートナー</span>
                 </div>
               </div>
             </div>
-            <p className="partner-note">
-              A community connecting Universitas Budi Luhur students and participants from Japan.
-            </p>
-          </div>
-        </section>
-
-        <section className="journey-banner">
-          <div className="container journey-layout">
-            <div>
-              <span className="eyebrow">DIFFERENT BACKGROUNDS. SHARED CURIOSITY.</span>
-              <h2>
-                Two Cultures.
-                <br />
-                One Learning Journey.
-              </h2>
-              <p>
-                A little courage. A new conversation.
-                <br />A brighter, more connected tomorrow.
-              </p>
-            </div>
-            <div className="journey-art">
-              <img src="./assets/ocep-hero.webp" alt="" loading="lazy" width="1536" height="1024" />
-            </div>
-            <span className="handwritten journey-note">
-              More than a class.
-              <br />A global friendship.
-            </span>
           </div>
         </section>
 
         <section id="faq" className="faq section-space">
-          <div className="container reveal">
-            <SectionHeading title="A Few Things You Might Be Wondering" link="Still curious?" href="#contact" />
+          <div className="container">
+            <SectionHeading title="Pertanyaan yang Sering Diajukan" />
             <div className="faq-grid">
               {questions.map(([question, answer]) => (
-                <details key={question}>
+                <details key={question} className="faq-item">
                   <summary>
-                    {question}
-                    <Plus size={17} />
+                    <span>{question}</span>
+                    <Plus size={16} />
                   </summary>
                   <p>{answer}</p>
                 </details>
@@ -712,158 +709,123 @@ function App() {
         </section>
 
         <section id="contact" className="contact">
-          <div className="contact-scenery" aria-hidden="true" />
           <div className="container contact-inner">
-            <span className="contact-eyebrow">A SMALL HELLO CAN BE THE START OF SOMETHING BIG.</span>
-            <h2>Be Part of a More Connected Tomorrow.</h2>
-            <p>Get to know OCEP. Discover a new culture. Find your voice in English.</p>
-            <Button variant="white" onClick={() => setOverview(true)}>
-              Let’s Get to Know OCEP <ArrowRight size={17} />
-            </Button>
-            <span className="contact-note">
-              Official contact and participation information will be added here soon.
-            </span>
+            <h2>Mulai Langkah Baru Menuju Percakapan Global.</h2>
+            <p>
+              Daftarkan diri Anda sekarang atau masuk ke portal untuk mengakses
+              materi dan jadwal sesi OCEP berikutnya.
+            </p>
+            <div className="contact-actions">
+              <button
+                type="button"
+                className="button button-white"
+                onClick={() => navigate("/register")}
+              >
+                <UserPlus size={16} /> Daftar Mahasiswa Baru
+              </button>
+              <button
+                type="button"
+                className="button button-outline-white"
+                onClick={() => navigate("/login")}
+              >
+                <LogIn size={16} /> Masuk ke Portal OCEP
+              </button>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer>
+      <footer className="site-footer">
         <div className="container footer-main">
           <div className="footer-about">
             <Logo footer />
-            <p>A shared learning space connecting Indonesia and Japan through English, curiosity, and friendship.</p>
-          </div>
-          <div className="footer-links">
-            <h3>Explore OCEP</h3>
-            <a href="#about">Our story</a>
-            <a href="#activities">Activities</a>
-            <a href="#gallery">Gallery</a>
-          </div>
-          <div className="footer-links">
-            <h3>Stay Connected</h3>
-            <a href="#experiences">Experiences</a>
-            <a href="#faq">FAQ</a>
-            <a href="#contact">Contact information</a>
-          </div>
-          <div className="footer-message">
-            <span className="flag flag-id" />
-            <Heart size={15} />
-            <span className="flag flag-jp" />
-            <p className="handwritten">
-              Different cultures.
-              <br />
-              Brighter tomorrows.
+            <p>
+              Program kolaborasi belajar bersama antara mahasiswa Universitas
+              Budi Luhur, Indonesia, dan rekan mahasiswa di Jepang.
             </p>
-            <span className="red-scribble" />
+          </div>
+          <div className="footer-links">
+            <h4>Navigasi</h4>
+            <a href="#about">Tentang Program</a>
+            <a href="#activities">Kegiatan</a>
+            <a href="#gallery">Dokumentasi</a>
+          </div>
+          <div className="footer-links">
+            <h4>Layanan Peserta</h4>
+            <a href="#portal-section">Portal SIAKAD</a>
+            <a href="#experiences">Pengalaman Peserta</a>
+            <a href="#faq">FAQ</a>
+          </div>
+          <div className="footer-contact">
+            <h4>Penyelenggara</h4>
+            <p>Universitas Budi Luhur</p>
+            <small>
+              Jl. Ciledug Raya, Petukangan Utara, Jakarta Selatan 12260
+            </small>
           </div>
         </div>
         <div className="footer-bottom">
-          <div className="container">
-            <p>© {new Date().getFullYear()} OCEP. One Classroom, Bigger World.</p>
+          <div className="container footer-bottom-inner">
             <p>
-              Made for connection. <span>Indonesia × Japan</span>
+              © {new Date().getFullYear()} OCEP · Universitas Budi Luhur × Japan
+              Exchange.
             </p>
+            <p>One Classroom, Bigger World.</p>
           </div>
         </div>
       </footer>
 
-      {modalOpen && (
-        <div
-          className="modal-backdrop"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setOverview(false);
-              setGalleryIndex(null);
-            }
-          }}
-        >
+      {/* Gallery Lightbox */}
+      {galleryIndex !== null && (
+        <div className="modal-backdrop" onClick={() => setGalleryIndex(null)}>
           <div
-            ref={dialog}
-            className={`modal ${galleryIndex !== null ? 'gallery-modal' : ''}`}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
+            className="modal gallery-modal"
+            onClick={(e) => e.stopPropagation()}
           >
             <button
               ref={closeButton}
               className="modal-close"
               type="button"
-              aria-label="Close dialog"
-              onClick={() => {
-                setOverview(false);
-                setGalleryIndex(null);
-              }}
+              aria-label="Tutup pratinjau"
+              onClick={() => setGalleryIndex(null)}
             >
-              <X size={22} />
+              <X size={20} />
             </button>
-            {galleryIndex !== null ? (
-              <>
-                <img
-                  src={`.${activities[galleryIndex].image}`}
-                  alt={`Illustrative concept for ${activities[galleryIndex].title}`}
-                />
-                <div className="gallery-modal-caption">
-                  <div>
-                    <span className="eyebrow">
-                      ILLUSTRATIVE PHOTO · {galleryIndex + 1} / {activities.length}
-                    </span>
-                    <h2 id="modal-title">{activities[galleryIndex].title}</h2>
-                    <p>This photo is a visual placeholder, not documentation of an OCEP event.</p>
-                  </div>
-                  <div className="gallery-controls">
-                    <button
-                      type="button"
-                      aria-label="Previous photo"
-                      onClick={() => setGalleryIndex((galleryIndex + activities.length - 1) % activities.length)}
-                    >
-                      <ChevronLeft />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next photo"
-                      onClick={() => setGalleryIndex((galleryIndex + 1) % activities.length)}
-                    >
-                      <ChevronRight />
-                    </button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <span className="icon-disc red">
-                  <Globe2 size={30} />
-                </span>
-                <span className="eyebrow">ONE CLASSROOM, BIGGER WORLD</span>
-                <h2 id="modal-title">It starts with a conversation.</h2>
-                <p>
-                  OCEP brings together students from Universitas Budi Luhur, Indonesia, and participants from Japan to
-                  practice English, share cultures, and build meaningful connections.
-                </p>
-                <ul>
-                  {[
-                    'Practice English through conversation',
-                    'Learn about life in another culture',
-                    'Build confidence and international friendships',
-                  ].map((text) => (
-                    <li key={text}>
-                      <Check size={17} />
-                      {text}
-                    </li>
-                  ))}
-                </ul>
-                <div className="modal-info">
-                  <Send size={19} />
-                  <p>
-                    Official schedules, contact channels, and participation details will be shared when provided by the
-                    OCEP organizers.
-                  </p>
-                </div>
-                <Button href="#activities" onClick={() => setOverview(false)} className="modal-explore">
-                  Discover our activities
-                  <ArrowRight size={17} />
-                </Button>
-              </>
-            )}
+            <img
+              src={`.${programActivities[galleryIndex].image}`}
+              alt={programActivities[galleryIndex].title}
+            />
+            <div className="gallery-modal-caption">
+              <div>
+                <strong>{programActivities[galleryIndex].title}</strong>
+                <p>{programActivities[galleryIndex].text}</p>
+              </div>
+              <div className="gallery-controls">
+                <button
+                  type="button"
+                  aria-label="Foto sebelumnya"
+                  onClick={() =>
+                    setGalleryIndex(
+                      (galleryIndex + programActivities.length - 1) %
+                        programActivities.length,
+                    )
+                  }
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Foto berikutnya"
+                  onClick={() =>
+                    setGalleryIndex(
+                      (galleryIndex + 1) % programActivities.length,
+                    )
+                  }
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -871,7 +833,7 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,

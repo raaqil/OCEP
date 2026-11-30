@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "anti-slop-code": {
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/anti-ai-slop/anti-slop-code/SKILL.md",
+      "computedHash": "c5e867cd71d9c1062bf45d41306d08a96e1ed65f44907c8518148cabb17c3393"
+    },
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "computedHash": "58ed3306678b241316905ffaee23efdf098247a181f593ad125c4c299e63ad8c"
+    }
+  }
+}

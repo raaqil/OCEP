@@ -1,0 +1,3 @@
+# SQL schema may contain password hashes: never serve over HTTP
+Require all denied
+
