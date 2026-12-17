@@ -1,0 +1,13 @@
+import { LayoutDashboard, FileCheck, CalendarDays, Layers, Users, BookOpen, Video, ClipboardCheck, Award, History, User, FileText, UserPlus, ShieldCheck } from 'lucide-react';
+
+const entry = (id, label, icon, group) => ({ id, label, icon, group });
+const overview = entry('dashboard', 'Dashboard', LayoutDashboard, 'Overview');
+const profile = entry('profile', 'Profil', User, 'Akun');
+const learning = [entry('classes', 'Kelas saya', Layers, 'Pembelajaran'), entry('sessions', 'Jadwal pertemuan', CalendarDays, 'Pembelajaran'), entry('materials', 'Materi pembelajaran', BookOpen, 'Pembelajaran'), entry('announcements', 'Pengumuman & Zoom', Video, 'Pembelajaran')];
+
+export const MENUS = {
+  koordinator: [overview, entry('registrations', 'Pendaftaran & verifikasi', FileCheck, 'Pendaftaran & Seleksi'), entry('selection', 'Monitoring seleksi', ShieldCheck, 'Pendaftaran & Seleksi'), entry('periods', 'Periode OCEP', CalendarDays, 'Manajemen Program'), entry('classes', 'Kelas & mentor', Layers, 'Manajemen Program'), entry('placement', 'Penempatan peserta', UserPlus, 'Manajemen Program'), entry('groups', 'Kelompok diskusi', Users, 'Manajemen Program'), entry('sessions', 'Pertemuan', CalendarDays, 'Pembelajaran'), entry('materials', 'Materi pembelajaran', BookOpen, 'Pembelajaran'), entry('announcements', 'Pengumuman & Zoom', Video, 'Pembelajaran'), entry('attendance', 'Absensi & laporan', ClipboardCheck, 'Pembelajaran'), entry('templates', 'Template dokumen', FileText, 'Dokumen'), entry('completion', 'Kelulusan peserta', Award, 'Monitoring & Laporan'), entry('history', 'Riwayat OCEP', History, 'Monitoring & Laporan'), entry('users', 'Pengguna & role', Users, 'Administrasi'), entry('rolelogs', 'Riwayat perubahan role', History, 'Administrasi'), profile],
+  kaprodi: [overview, entry('registrations', 'Data & seleksi mahasiswa', FileCheck, 'Mahasiswa'), entry('candidates', 'Input calon mahasiswa', UserPlus, 'Mahasiswa'), entry('history', 'Riwayat seleksi & OCEP', History, 'Monitoring'), entry('classes', 'Kelas & kelompok', Layers, 'Monitoring'), entry('attendance', 'Monitoring absensi', ClipboardCheck, 'Monitoring'), profile],
+  mentor: [overview, ...learning, entry('groups', 'Kelompok & peserta', Users, 'Pembelajaran'), entry('attendance', 'Input & rekap absensi', ClipboardCheck, 'Absensi'), entry('import', 'Import absensi', FileText, 'Absensi'), entry('history', 'Monitoring peserta', History, 'Monitoring'), profile],
+  mahasiswa: [overview, entry('registration', 'Pendaftaran program', FileCheck, 'Program OCEP'), entry('documents', 'Dokumen saya', FileText, 'Program OCEP'), ...learning, profile],
+};

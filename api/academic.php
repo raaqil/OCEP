@@ -75,7 +75,7 @@ if ($method === 'GET' && ($_GET['action'] ?? '') === 'export_xlsx') {
             $r['nama_kelompok'],
             'Pertemuan ' . $pertemuanKe,
             $r['tanggal_pertemuan'] ?: $dateStr,
-            $statusMap[$stCode] ?? 'Hadir',
+            ($_GET['template'] ?? '') === '1' ? '' : ($statusMap[$stCode] ?? ''),
             $r['catatan_evaluasi'] ?? '',
         ];
     }
@@ -99,7 +99,8 @@ if ($method !== 'POST' && $method !== 'PUT' && $method !== 'DELETE') {
 $body = read_json_body();
 $action = $body['action'] ?? '';
 $activePeriode = get_active_periode($pdo);
-$defaultPeriodeId = $activePeriode['id_periode'];
+$defaultPeriodeId = $body['periodId'] ?? $activePeriode['id_periode'];
+require_once __DIR__ . '/_resource_updates.php';
 
 // 1. Kelola Periode OCEP (HANYA Koordinator)
 if ($action === 'period_create') {
@@ -118,6 +119,7 @@ if ($action === 'period_create') {
         $status = 'draft';
     }
 
+    validate_period_dates($openReg, $closeReg, $startDate, $endDate);
     $newId = 'prd-' . time() . '-' . random_int(100, 999);
     $stmt = $pdo->prepare("
         INSERT INTO `periode_ocep` (
@@ -170,6 +172,7 @@ if ($action === 'period_update') {
         send_error('Status periode tidak valid.', 422);
     }
 
+    validate_period_dates($openReg, $closeReg, $startDate, $endDate);
     $stmt = $pdo->prepare("
         UPDATE `periode_ocep`
         SET `nama_periode` = ?, `tanggal_buka_pendaftaran` = ?, `tanggal_tutup_pendaftaran` = ?,
@@ -218,7 +221,7 @@ if ($action === 'class_create') {
     $mentorDisplay = trim((string) ($body['mentor'] ?? ''));
     $quota = max(1, min(500, (int) ($body['quota'] ?? 25)));
     $level = trim((string) ($body['level'] ?? 'General English & Culture'));
-    $zoomLink = trim((string) ($body['zoomLink'] ?? 'https://zoom.us/j/98234112098'));
+    $zoomLink = trim((string) ($body['zoomLink'] ?? ''));
     $periodId = trim((string) ($body['periodId'] ?? $defaultPeriodeId));
 
     if ($name === '') {
@@ -242,6 +245,8 @@ if ($action === 'class_create') {
         $mentorId = null;
     }
 
+    assert_staff_role($pdo, (string) $mentorId, 'mentor');
+    validate_link($zoomLink);
     $id = 'cls-' . time() . '-' . random_int(100, 999);
     $stmt = $pdo->prepare("
         INSERT INTO `kelas` (
@@ -271,6 +276,9 @@ if ($action === 'class_update' || $action === 'class_update_quota') {
         send_error('ID kelas tidak valid.', 422);
     }
 
+    $pdo->beginTransaction();
+    scalar_query($pdo, 'SELECT id_kelas FROM kelas WHERE id_kelas=? FOR UPDATE', [$classId]);
+    if ($mentorId !== null) assert_staff_role($pdo, $mentorId, 'mentor');
     $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM `peserta_kelas` WHERE `id_kelas` = ?');
     $cntStmt->execute([$classId]);
     $enrolled = (int) $cntStmt->fetchColumn();
@@ -279,11 +287,14 @@ if ($action === 'class_update' || $action === 'class_update_quota') {
     }
 
     if ($action === 'class_update') {
+        $oldPeriod = scalar_query($pdo, 'SELECT id_periode FROM kelas WHERE id_kelas=?', [$classId]);
+        if ($enrolled > 0 && ($body['periodId'] ?? $defaultPeriodeId) !== $oldPeriod) send_error('Periode kelas yang memiliki peserta tidak dapat diubah.', 422);
         $name = trim((string) ($body['name'] ?? ''));
         $periodId = trim((string) ($body['periodId'] ?? $defaultPeriodeId));
         $day = trim((string) ($body['day'] ?? 'Sabtu'));
         $time = trim((string) ($body['time'] ?? '09:00 - 11:00 WIB'));
         $zoomLink = trim((string) ($body['zoomLink'] ?? ''));
+        validate_link($zoomLink);
         $level = trim((string) ($body['level'] ?? 'Intermediate Conversational'));
         if ($name === '') {
             send_error('Nama kelas wajib diisi.', 422);
@@ -315,6 +326,7 @@ if ($action === 'class_update' || $action === 'class_update_quota') {
         $stmt->execute([$quota, $classId]);
     }
 
+    $pdo->commit();
     send_json([
         'ok' => true,
         'message' => 'Data dan kuota kelas berhasil diperbarui.',
@@ -329,6 +341,7 @@ if ($action === 'class_delete') {
         send_error('ID kelas tidak valid.', 422);
     }
 
+    if (scalar_query($pdo, 'SELECT 1 FROM peserta_kelas WHERE id_kelas=?', [$classId]) || scalar_query($pdo, 'SELECT 1 FROM pertemuan WHERE id_kelas=?', [$classId])) send_error('Kelas memiliki histori dan tidak dapat dihapus.', 422);
     $pdo->prepare('DELETE FROM `kelas` WHERE `id_kelas` = ?')->execute([$classId]);
 
     send_json([
@@ -362,6 +375,12 @@ if ($action === 'announcement_create') {
         $classId = (string) ($cStmt->fetchColumn() ?: '');
     }
 
+    validate_link($zoomLink);
+    if ($classId !== '') {
+        $cp = scalar_query($pdo, 'SELECT id_periode FROM kelas WHERE id_kelas=?', [$classId]);
+        if (!$cp || ($periodIdVal !== null && $cp !== $periodIdVal)) send_error('Periode pengumuman harus sesuai dengan kelas.', 422);
+        $periodIdVal = $cp;
+    }
     $id = 'ann-' . time() . '-' . random_int(100, 999);
     $stmt = $pdo->prepare("
         INSERT INTO `pengumuman` (
@@ -420,6 +439,7 @@ if ($action === 'template_create') {
         $fileName = preg_replace('/[^A-Za-z0-9._-]/', '_', $title) . '.pdf';
     }
 
+    assert_upload_owned('template', $fileName, $me['id']);
     $id = 'tpl-' . time() . '-' . random_int(100, 999);
     $stmt = $pdo->prepare("
         INSERT INTO `dokumen_template` (
@@ -457,7 +477,7 @@ if ($action === 'template_delete') {
     if ($id === '') {
         send_error('ID template tidak valid.', 422);
     }
-    $pdo->prepare('UPDATE `pendaftaran_mhs` SET `id_template_komitmen` = NULL WHERE `id_template_komitmen` = ?')->execute([$id]);
+    if (scalar_query($pdo, 'SELECT 1 FROM pendaftaran_mhs WHERE id_template_komitmen=?', [$id])) send_error('Template masih digunakan. Nonaktifkan untuk mempertahankan histori.', 422);
     $pdo->prepare('DELETE FROM `dokumen_template` WHERE `id_template` = ?')->execute([$id]);
     send_json([
         'ok' => true,
@@ -483,6 +503,7 @@ if ($action === 'material_create') {
         $fileName = preg_replace('/[^A-Za-z0-9._-]/', '_', $title) . '.' . strtolower($fileType);
     }
 
+    assert_upload_owned('materi', $fileName, $me['id']);
     $id = 'mat-' . time() . '-' . random_int(100, 999);
     $stmt = $pdo->prepare("
         INSERT INTO `materi` (
@@ -530,7 +551,9 @@ if ($action === 'group_create') {
 
     $name = str_replace(['ÔÇö', 'â€”', '—'], '-', $name);
     $id = 'grp-' . time() . '-' . random_int(100, 999);
-    $mentorId = ($me['role'] === 'mentor') ? $me['id'] : null;
+    $mentorId = $me['role'] === 'mentor' ? $me['id'] : ($body['mentorId'] ?? null);
+    if ($mentorId) assert_staff_role($pdo, $mentorId, 'mentor');
+    validate_link($waLink);
 
     $stmt = $pdo->prepare("
         INSERT INTO `kelompok_diskusi` (
@@ -571,7 +594,7 @@ if ($action === 'group_delete') {
 
 // 7. Buat Jadwal Pertemuan Kelas (Mentor & Koordinator)
 if ($action === 'session_create') {
-    $me = require_roles($pdo, ['mentor', 'koordinator']);
+    $me = require_roles($pdo, ['koordinator']);
     $classId = trim((string) ($body['classId'] ?? 'cls-1'));
     $sessionNumber = max(1, (int) ($body['sessionNumber'] ?? 1));
     $title = trim((string) ($body['title'] ?? ("Pertemuan $sessionNumber")));
@@ -579,6 +602,9 @@ if ($action === 'session_create') {
     $zoomLink = trim((string) ($body['zoomLink'] ?? ''));
     $fileMateri = trim((string) ($body['fileMateri'] ?? ''));
 
+    validate_link($zoomLink);
+    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    if (!$d || $d->format('Y-m-d') !== $date || $sessionNumber > 255) send_error('Tanggal atau nomor pertemuan tidak valid.', 422);
     assert_mentor_owns_class($pdo, $me, $classId);
 
     $stmt = $pdo->prepare("
@@ -612,215 +638,5 @@ if ($action === 'session_create') {
     ]);
 }
 
-// Helper internal: pastikan baris pertemuan untuk (id_kelas, pertemuan_ke) tersedia
-function ensure_pertemuan_id(PDO $pdo, string $classId, int $pertemuanKe, string $date): string
-{
-    $stmt = $pdo->prepare('SELECT `id_pertemuan` FROM `pertemuan` WHERE `id_kelas` = ? AND `pertemuan_ke` = ? LIMIT 1');
-    $stmt->execute([$classId, $pertemuanKe]);
-    $id = $stmt->fetchColumn();
-    if ($id) {
-        if ($date !== '') {
-            $pdo->prepare('UPDATE `pertemuan` SET `tanggal_pertemuan` = ? WHERE `id_pertemuan` = ?')->execute([$date, $id]);
-        }
-        return (string) $id;
-    }
-
-    $newId = 'prt-' . preg_replace('/[^A-Za-z0-9]/', '', $classId) . '-' . $pertemuanKe;
-    $ins = $pdo->prepare("
-        INSERT INTO `pertemuan` (`id_pertemuan`, `id_kelas`, `pertemuan_ke`, `judul_materi`, `file_materi`, `link_zoom_sesi`, `tanggal_pertemuan`)
-        VALUES (?, ?, ?, ?, '', '', ?)
-    ");
-    $ins->execute([
-        $newId,
-        $classId,
-        $pertemuanKe,
-        "Pertemuan $pertemuanKe",
-        $date ?: date('Y-m-d'),
-    ]);
-    return $newId;
-}
-
-// 8. Pengisian Presensi Pertemuan (Mentor & Koordinator)
-if ($action === 'attendance_mark') {
-    $me = require_roles($pdo, ['mentor', 'koordinator']);
-    $studentId = trim((string) ($body['studentId'] ?? ''));
-    $sessionStr = trim((string) ($body['session'] ?? 'Pertemuan 1'));
-    $date = trim((string) ($body['date'] ?? date('Y-m-d')));
-    $rawStatus = strtolower(trim((string) ($body['status'] ?? 'hadir')));
-    $note = trim((string) ($body['note'] ?? ''));
-
-    if (!in_array($rawStatus, ['hadir', 'izin', 'sakit', 'alpa'], true)) {
-        send_error('Status kehadiran tidak valid (gunakan: hadir, izin, sakit, atau alpa).', 422);
-    }
-
-    $pertemuanKe = 1;
-    if (preg_match('/(\d+)/', $sessionStr, $m)) {
-        $pertemuanKe = max(1, (int) $m[1]);
-    }
-
-    $stStmt = $pdo->prepare("
-        SELECT pk.`id_peserta`, pk.`id_kelas`, u.`nama_lengkap`
-        FROM `peserta_kelas` pk
-        INNER JOIN `pendaftaran_mhs` pm ON pm.`id_pendaftaran` = pk.`id_pendaftaran`
-        INNER JOIN `users` u ON u.`id_user` = pm.`id_user`
-        WHERE pm.`id_user` = ? AND pm.`id_periode` = ?
-        LIMIT 1
-    ");
-    $stStmt->execute([$studentId, $defaultPeriodeId]);
-    $peserta = $stStmt->fetch();
-
-    if (!$peserta) {
-        send_error('Mahasiswa belum ditempatkan di kelas peserta_kelas sehingga belum dapat diabsen.', 422);
-    }
-    assert_mentor_owns_class($pdo, $me, (string) $peserta['id_kelas']);
-
-    $pertemuanId = ensure_pertemuan_id($pdo, $peserta['id_kelas'], $pertemuanKe, $date);
-
-    $chk = $pdo->prepare('SELECT `id_absensi` FROM `absensi` WHERE `id_pertemuan` = ? AND `id_peserta` = ? LIMIT 1');
-    $chk->execute([$pertemuanId, $peserta['id_peserta']]);
-    $existingAbsId = $chk->fetchColumn();
-
-    if ($existingAbsId) {
-        $upd = $pdo->prepare("
-            UPDATE `absensi`
-            SET `status_kehadiran` = ?, `waktu_absen` = NOW(), `diinput_oleh` = ?, `catatan_evaluasi` = ?
-            WHERE `id_absensi` = ?
-        ");
-        $upd->execute([$rawStatus, $me['id'], $note, $existingAbsId]);
-    } else {
-        $absId = 'abs-' . time() . '-' . random_int(100, 999);
-        $ins = $pdo->prepare("
-            INSERT INTO `absensi` (`id_absensi`, `id_pertemuan`, `id_peserta`, `status_kehadiran`, `waktu_absen`, `diinput_oleh`, `catatan_evaluasi`)
-            VALUES (?, ?, ?, ?, NOW(), ?, ?)
-        ");
-        $ins->execute([$absId, $pertemuanId, $peserta['id_peserta'], $rawStatus, $me['id'], $note]);
-    }
-
-    send_json([
-        'ok' => true,
-        'message' => "Presensi {$peserta['nama_lengkap']} (Pertemuan $pertemuanKe): " . ucfirst($rawStatus),
-        'data' => data_for_user($pdo, $me),
-    ]);
-}
-
-// 9. Import Rekap Absensi dari data tervalidasi / Excel (.xlsx)
-if ($action === 'attendance_import') {
-    $me = require_roles($pdo, ['mentor', 'koordinator']);
-    $rows = $body['rows'] ?? [];
-    $defaultSession = trim((string) ($body['defaultSession'] ?? 'Pertemuan 1'));
-    $defaultDate = trim((string) ($body['defaultDate'] ?? date('Y-m-d')));
-    $filterClassId = trim((string) ($body['classId'] ?? 'all'));
-
-    if (!is_array($rows) || count($rows) === 0) {
-        send_error('Data import absensi kosong atau tidak valid.', 422);
-    }
-    if ($filterClassId !== '' && $filterClassId !== 'all') {
-        assert_mentor_owns_class($pdo, $me, $filterClassId);
-    }
-
-    $validStatuses = ['hadir', 'izin', 'sakit', 'alpa'];
-    $seenKeys = [];
-    $imported = 0;
-    $errors = [];
-
-    $findPeserta = $pdo->prepare("
-        SELECT pk.`id_peserta`, pk.`id_kelas`, k.`id_mentor`, pm.`nim`, u.`nama_lengkap`
-        FROM `peserta_kelas` pk
-        INNER JOIN `kelas` k ON k.`id_kelas` = pk.`id_kelas`
-        INNER JOIN `pendaftaran_mhs` pm ON pm.`id_pendaftaran` = pk.`id_pendaftaran`
-        INNER JOIN `users` u ON u.`id_user` = pm.`id_user`
-        WHERE pm.`nim` = ? AND pm.`id_periode` = ?
-        LIMIT 1
-    ");
-    $chkAbs = $pdo->prepare('SELECT `id_absensi` FROM `absensi` WHERE `id_pertemuan` = ? AND `id_peserta` = ? LIMIT 1');
-    $updAbs = $pdo->prepare('UPDATE `absensi` SET `status_kehadiran` = ?, `waktu_absen` = NOW(), `diinput_oleh` = ?, `catatan_evaluasi` = ? WHERE `id_absensi` = ?');
-    $insAbs = $pdo->prepare('INSERT INTO `absensi` (`id_absensi`, `id_pertemuan`, `id_peserta`, `status_kehadiran`, `waktu_absen`, `diinput_oleh`, `catatan_evaluasi`) VALUES (?, ?, ?, ?, NOW(), ?, ?)');
-
-    $pdo->beginTransaction();
-    try {
-        foreach ($rows as $idx => $r) {
-            $rowNum = $idx + 2;
-            $nim = trim((string) ($r['nim'] ?? ''));
-            if ($nim === '') {
-                $errors[] = "Baris $rowNum: Kolom NIM kosong.";
-                continue;
-            }
-
-            $sessionStr = trim((string) ($r['session'] ?? $defaultSession)) ?: $defaultSession;
-            $pertemuanKe = 1;
-            if (preg_match('/(\d+)/', $sessionStr, $m)) {
-                $pertemuanKe = max(1, (int) $m[1]);
-            }
-
-            $dupKey = strtolower($nim) . '#' . $pertemuanKe;
-            if (isset($seenKeys[$dupKey])) {
-                $errors[] = "Baris $rowNum: Duplikasi NIM $nim pada Pertemuan $pertemuanKe di dalam file yang sama.";
-                continue;
-            }
-            $seenKeys[$dupKey] = true;
-
-            $findPeserta->execute([$nim, $defaultPeriodeId]);
-            $peserta = $findPeserta->fetch();
-            if (!$peserta) {
-                $errors[] = "Baris $rowNum: NIM $nim tidak terdaftar sebagai peserta kelas aktif.";
-                continue;
-            }
-            if ($me['role'] === 'mentor' && $peserta['id_mentor'] !== $me['id']) {
-                $errors[] = "Baris $rowNum: NIM $nim bukan peserta kelas yang ditugaskan kepada Anda.";
-                continue;
-            }
-            if ($filterClassId !== '' && $filterClassId !== 'all' && $peserta['id_kelas'] !== $filterClassId) {
-                $errors[] = "Baris $rowNum: NIM $nim tidak berada di kelas yang dipilih.";
-                continue;
-            }
-
-            $rawSt = strtolower(trim((string) ($r['status'] ?? 'hadir')));
-            if (!in_array($rawSt, $validStatuses, true)) {
-                $errors[] = "Baris $rowNum: Status kehadiran '$rawSt' tidak valid (harus Hadir/Izin/Sakit/Alpa).";
-                continue;
-            }
-
-            $date = trim((string) ($r['date'] ?? $defaultDate)) ?: $defaultDate;
-            $note = trim((string) ($r['note'] ?? ''));
-
-            $pertemuanId = ensure_pertemuan_id($pdo, $peserta['id_kelas'], $pertemuanKe, $date);
-
-            $chkAbs->execute([$pertemuanId, $peserta['id_peserta']]);
-            $existingId = $chkAbs->fetchColumn();
-            if ($existingId) {
-                $updAbs->execute([$rawSt, $me['id'], $note, $existingId]);
-            } else {
-                $absId = 'abs-' . time() . '-' . $idx . '-' . random_int(100, 999);
-                $insAbs->execute([$absId, $pertemuanId, $peserta['id_peserta'], $rawSt, $me['id'], $note]);
-            }
-            $imported++;
-        }
-
-        if ($imported === 0 && !empty($errors)) {
-            $pdo->rollBack();
-            send_error('Import dibatalkan karena tidak ada baris valid: ' . implode(' | ', array_slice($errors, 0, 3)), 422);
-        }
-
-        $pdo->commit();
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        send_error('Gagal mengimpor data absensi: ' . $e->getMessage(), 500);
-    }
-
-    $msg = "Berhasil mengimpor $imported data presensi mahasiswa.";
-    if (!empty($errors)) {
-        $msg .= ' (' . count($errors) . ' baris dilewati: ' . implode('; ', array_slice($errors, 0, 2)) . ')';
-    }
-
-    send_json([
-        'ok' => true,
-        'message' => $msg,
-        'importedCount' => $imported,
-        'warnings' => $errors,
-        'data' => data_for_user($pdo, $me),
-    ]);
-}
-
-send_error('Action tidak dikenali pada endpoint academic.', 400);
+require_once __DIR__ . '/_attendance.php';
+send_error('Tindakan tidak dikenali.', 404);

@@ -1,0 +1,22 @@
+USE ocep_db;
+-- Canonical ERD name; preserve the four existing role IDs and descriptions.
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='roles' AND COLUMN_NAME='nama_role'), 'ALTER TABLE roles CHANGE nama_role role_name VARCHAR(30) NOT NULL', 'SELECT 1');
+PREPARE migration_stmt FROM @ddl;
+EXECUTE migration_stmt;
+DEALLOCATE PREPARE migration_stmt;
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME='chk_roles_business'), 'SELECT 1', 'ALTER TABLE roles ADD CONSTRAINT chk_roles_business CHECK (role_name IN (''koordinator'',''kaprodi'',''mentor'',''mahasiswa''))');
+PREPARE migration_stmt FROM @ddl;
+EXECUTE migration_stmt;
+DEALLOCATE PREPARE migration_stmt;
+UPDATE log_perubahan_role l JOIN roles r ON r.role_name=CAST(l.role_lama AS CHAR) SET l.role_lama=CAST(r.id_role AS CHAR);
+UPDATE log_perubahan_role l JOIN roles r ON r.role_name=CAST(l.role_baru AS CHAR) SET l.role_baru=CAST(r.id_role AS CHAR);
+ALTER TABLE log_perubahan_role MODIFY role_lama INT UNSIGNED NOT NULL, MODIFY role_baru INT UNSIGNED NOT NULL;
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME='fk_log_role_lama'), 'SELECT 1', 'ALTER TABLE log_perubahan_role ADD CONSTRAINT fk_log_role_lama FOREIGN KEY (role_lama) REFERENCES roles (id_role)');
+PREPARE migration_stmt FROM @ddl;
+EXECUTE migration_stmt;
+DEALLOCATE PREPARE migration_stmt;
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME='fk_log_role_baru'), 'SELECT 1', 'ALTER TABLE log_perubahan_role ADD CONSTRAINT fk_log_role_baru FOREIGN KEY (role_baru) REFERENCES roles (id_role)');
+PREPARE migration_stmt FROM @ddl;
+EXECUTE migration_stmt;
+DEALLOCATE PREPARE migration_stmt;
+ALTER TABLE users MODIFY nama_lengkap VARCHAR(150) NOT NULL;

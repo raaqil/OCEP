@@ -1,0 +1,904 @@
+[
+  {
+    "scenario": "Anonymous session contains no portal data",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Internal portal requires login",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Reset endpoint removed",
+    "expected": 404,
+    "actual": 404,
+    "pass": true
+  },
+  {
+    "scenario": "Upload ktm test.pdf",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Anonymous download denied",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Login koordinator",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login kaprodi",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login mentor",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login mentor2",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login koordinator",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login kaprodi",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login mentor",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login mentor2",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Last coordinator cannot be demoted",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Last coordinator cannot be disabled",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Kaprodi cannot verify administration",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Mentor cannot finalize completion",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Coordinator cannot take over selection",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Period dates must be ordered",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Wrong campus domain rejected",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Public staff role rejected",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Student account registration",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Duplicate email rejected",
+    "expected": 409,
+    "actual": 409,
+    "pass": true
+  },
+  {
+    "scenario": "Account registration creates no program registration",
+    "pass": true
+  },
+  {
+    "scenario": "Student login",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Session persists after refresh",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Save incomplete draft",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Draft cannot be verified",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Missing documents cannot be submitted",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Student cannot elevate role",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Student denied attendance_mark",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Student denied attendance_import",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Student denied session_create",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Student cannot access selection",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Student cannot access completion",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Upload ktm bad.php",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Upload ktm bad.pdf",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Upload template test.pdf",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Upload ktm test.pdf",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Attach own ktm",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Upload jadwal test.pdf",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Attach own jadwal",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Upload komitmen test.pdf",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Attach own komitmen",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Submit complete registration",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Explicit selection assignment",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Selection before valid administration denied",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Request document revision",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Revision stays editable",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Resubmit revision",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Coordinator verifies administration",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Placement before selection denied",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Kaprodi selects valid registration",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Place participant in valid class",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Duplicate placement/move without procedure denied",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Mentor cannot create group in another class",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Assigned mentor groups participant",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Other mentor cannot group participant",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Mentor cannot alter coordinator schedule",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Attendance outside mentor assignment denied",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Attendance student from different class denied",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Input attendance",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Update attendance without duplicate",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Preview attendance before import",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Import overwrite requires confirmation",
+    "expected": 409,
+    "actual": 409,
+    "pass": true
+  },
+  {
+    "scenario": "Confirmed attendance import",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Duplicate Excel rows rejected",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Export genuine XLSX",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Upload xlsx_absensi attendance.xlsx",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Upload materi test.pdf",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Student downloads own class material",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Other mentor cannot download material",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Student downloads own private document",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Mentor denied private administrative files",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Unauthenticated private file denied",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Path traversal rejected",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Announcement period mismatch rejected",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Publish scoped announcement",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Student scoped payload",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "No selection/completion/attendance leakage in student JSON",
+    "pass": true
+  },
+  {
+    "scenario": "Other mentor scoped payload",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Other mentor receives no participant records",
+    "pass": true
+  },
+  {
+    "scenario": "Early completion denied",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Undefined failure policy not activated",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Manual completion after end date",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Disable student account",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Disabled account loses existing session access",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Disabled account cannot login",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Logout clears session",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Session invalid after logout",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Role name is not a login identifier",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "CSRF origin rejected",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Restore isolated student fixture for further checks",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "auth.php",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login mentor",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Login kaprodi2",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Unassigned Kaprodi cannot select another candidate",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Unassigned Kaprodi cannot download private file",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Kaprodi inputs candidate as draft",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Kaprodi input cannot bypass coordinator verification",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "auth.php",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Another student cannot download private file",
+    "expected": 403,
+    "actual": 403,
+    "pass": true
+  },
+  {
+    "scenario": "Cannot attach another students upload",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Class quota cannot be exceeded",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Coordinator increases class capacity",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Placement succeeds with remaining capacity",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Class quota cannot shrink below participant count",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Group quota cannot be exceeded",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Group must belong to participant class",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Group update retains members",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Grouping succeeds after increasing quota",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Group quota cannot shrink below members",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Update existing material metadata",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Update template metadata",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Template in use cannot be deleted",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "NIM cannot change between periods",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Alumni may save new-period draft without losing history",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "auth.php?periodId=prd-1797224376-639",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Multi-period history retained",
+    "pass": true
+  },
+  {
+    "scenario": "academic.php",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "Class and registration period must match",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Class period with participants cannot be changed",
+    "expected": 422,
+    "actual": 422,
+    "pass": true
+  },
+  {
+    "scenario": "Coordinator creates staff account",
+    "expected": 201,
+    "actual": 201,
+    "pass": true
+  },
+  {
+    "scenario": "auth.php",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Coordinator changes unassigned user role",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "auth.php",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "scenario": "Existing session uses current database role",
+    "pass": true
+  },
+  {
+    "scenario": "Role change recorded exactly once",
+    "pass": true
+  },
+  {
+    "scenario": "Migration can be reapplied without data loss",
+    "pass": true
+  },
+  {
+    "scenario": "Additive rollback and reapply preserve records",
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 1",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 2",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 3",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 4",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 5",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 6",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 7",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 8",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 9",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 10",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 11",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Failed login attempt 12",
+    "expected": 401,
+    "actual": 401,
+    "pass": true
+  },
+  {
+    "scenario": "Brute-force limit enforced",
+    "expected": 429,
+    "actual": 429,
+    "pass": true
+  }
+]

@@ -8,11 +8,11 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost/OCEP',
+        target: process.env.OCEP_API_TARGET || 'http://localhost/OCEP',
         changeOrigin: true,
       },
       '/uploads': {
-        target: 'http://localhost/OCEP',
+        target: process.env.OCEP_API_TARGET || 'http://localhost/OCEP',
         changeOrigin: true,
       },
     },

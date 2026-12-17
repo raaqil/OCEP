@@ -1,0 +1,612 @@
+{
+  "indexes": [
+    {
+      "table": "pendaftaran_mhs",
+      "columns": [
+        "id_user",
+        "id_periode"
+      ],
+      "erdAttributes": "unique, name: 'uq_pendaftaran_user_periode'",
+      "matchingActualIndexes": [
+        "uq_pendaftaran_user_periode"
+      ]
+    },
+    {
+      "table": "pendaftaran_mhs",
+      "columns": [
+        "id_periode",
+        "status_verif_admin",
+        "status_seleksi_prodi"
+      ],
+      "erdAttributes": "name: 'idx_pendaftaran_status'",
+      "matchingActualIndexes": [
+        "idx_pendaftaran_status"
+      ]
+    },
+    {
+      "table": "kelas",
+      "columns": [
+        "id_periode",
+        "nama_kelas"
+      ],
+      "erdAttributes": "unique, name: 'uq_kelas_nama_periode'",
+      "matchingActualIndexes": [
+        "uq_kelas_nama_periode"
+      ]
+    },
+    {
+      "table": "kelompok_diskusi",
+      "columns": [
+        "id_kelas",
+        "nama_kelompok"
+      ],
+      "erdAttributes": "unique, name: 'uq_kelompok_nama_kelas'",
+      "matchingActualIndexes": [
+        "uq_kelompok_nama_kelas"
+      ]
+    },
+    {
+      "table": "kelompok_diskusi",
+      "columns": [
+        "id_kelas",
+        "id_kelompok"
+      ],
+      "erdAttributes": "unique, name: 'uq_kelompok_kelas_id'",
+      "matchingActualIndexes": [
+        "uq_kelompok_kelas_id"
+      ]
+    },
+    {
+      "table": "peserta_kelas",
+      "columns": [
+        "id_kelas",
+        "id_kelompok"
+      ],
+      "erdAttributes": "name: 'idx_peserta_kelas_kelompok'",
+      "matchingActualIndexes": [
+        "idx_peserta_kelas_kelompok"
+      ]
+    },
+    {
+      "table": "peserta_kelas",
+      "columns": [
+        "status_kelulusan",
+        "disetujui_pada"
+      ],
+      "erdAttributes": "name: 'idx_riwayat_kelulusan'",
+      "matchingActualIndexes": [
+        "idx_riwayat_kelulusan"
+      ]
+    },
+    {
+      "table": "pertemuan",
+      "columns": [
+        "id_kelas",
+        "pertemuan_ke"
+      ],
+      "erdAttributes": "unique, name: 'uq_pertemuan_ke_kelas'",
+      "matchingActualIndexes": [
+        "uq_kelas_pertemuan"
+      ]
+    },
+    {
+      "table": "absensi",
+      "columns": [
+        "id_pertemuan",
+        "id_peserta"
+      ],
+      "erdAttributes": "unique, name: 'uq_absensi_pertemuan_peserta'",
+      "matchingActualIndexes": [
+        "uq_absensi_pertemuan_peserta"
+      ]
+    }
+  ],
+  "erdReferences": [
+    "users.id_role > roles.id_role",
+    "log_perubahan_role.id_user_target > users.id_user",
+    "log_perubahan_role.role_lama > roles.id_role",
+    "log_perubahan_role.role_baru > roles.id_role",
+    "log_perubahan_role.diubah_oleh > users.id_user",
+    "periode_ocep.dibuat_oleh > users.id_user",
+    "pengumuman.id_penulis > users.id_user",
+    "pengumuman.id_periode > periode_ocep.id_periode",
+    "pengumuman.id_kelas > kelas.id_kelas",
+    "dokumen_template.diunggah_oleh > users.id_user",
+    "pendaftaran_mhs.id_user > users.id_user",
+    "pendaftaran_mhs.id_periode > periode_ocep.id_periode",
+    "pendaftaran_mhs.id_template_komitmen > dokumen_template.id_template",
+    "pendaftaran_mhs.diinput_oleh > users.id_user",
+    "pendaftaran_mhs.id_admin_verifikator > users.id_user",
+    "pendaftaran_mhs.id_kaprodi_seleksi > users.id_user",
+    "kelas.id_periode > periode_ocep.id_periode",
+    "kelas.id_mentor > users.id_user",
+    "kelas.ditetapkan_oleh > users.id_user",
+    "kelompok_diskusi.id_kelas > kelas.id_kelas",
+    "kelompok_diskusi.id_mentor > users.id_user",
+    "peserta_kelas.id_pendaftaran - pendaftaran_mhs.id_pendaftaran",
+    "peserta_kelas.id_kelas > kelas.id_kelas",
+    "peserta_kelas.(id_kelas, id_kelompok) > kelompok_diskusi.(id_kelas, id_kelompok)",
+    "peserta_kelas.diplot_oleh > users.id_user",
+    "peserta_kelas.kelompok_ditetapkan_oleh > users.id_user",
+    "peserta_kelas.disetujui_oleh > users.id_user",
+    "materi.id_kelas > kelas.id_kelas",
+    "materi.diunggah_oleh > users.id_user",
+    "pertemuan.id_kelas > kelas.id_kelas",
+    "absensi.id_pertemuan > pertemuan.id_pertemuan",
+    "absensi.id_peserta > peserta_kelas.id_peserta",
+    "absensi.diinput_oleh > users.id_user"
+  ],
+  "actualForeignKeys": [
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_absensi_penginput",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "absensi",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_absensi_pertemuan",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "absensi",
+      "REFERENCED_TABLE_NAME": "pertemuan"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_absensi_peserta",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "absensi",
+      "REFERENCED_TABLE_NAME": "peserta_kelas"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_template_uploader",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "dokumen_template",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_kelas_mentor",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "kelas",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_kelas_penetap",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "kelas",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_kelas_periode",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "kelas",
+      "REFERENCED_TABLE_NAME": "periode_ocep"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_kelompok_kelas",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "kelompok_diskusi",
+      "REFERENCED_TABLE_NAME": "kelas"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_kelompok_mentor",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "kelompok_diskusi",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_log_diubah_oleh",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "log_perubahan_role",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_log_role_baru",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "log_perubahan_role",
+      "REFERENCED_TABLE_NAME": "roles"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_log_role_lama",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "log_perubahan_role",
+      "REFERENCED_TABLE_NAME": "roles"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_log_user_target",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "log_perubahan_role",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_materi_kelas",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "materi",
+      "REFERENCED_TABLE_NAME": "kelas"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_materi_uploader",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "materi",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pendaftaran_diinput",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "pendaftaran_mhs",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pendaftaran_kaprodi",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "pendaftaran_mhs",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pendaftaran_penanggung_jawab",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "pendaftaran_mhs",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pendaftaran_periode",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "pendaftaran_mhs",
+      "REFERENCED_TABLE_NAME": "periode_ocep"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pendaftaran_template",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "pendaftaran_mhs",
+      "REFERENCED_TABLE_NAME": "dokumen_template"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pendaftaran_user",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "pendaftaran_mhs",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pendaftaran_verifikator",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "pendaftaran_mhs",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pengumuman_kelas",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "pengumuman",
+      "REFERENCED_TABLE_NAME": "kelas"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pengumuman_penulis",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "pengumuman",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pengumuman_periode",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "pengumuman",
+      "REFERENCED_TABLE_NAME": "periode_ocep"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_periode_pembuat",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "periode_ocep",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_pertemuan_kelas",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "pertemuan",
+      "REFERENCED_TABLE_NAME": "kelas"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_peserta_diplot",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "peserta_kelas",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_peserta_kelas",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "peserta_kelas",
+      "REFERENCED_TABLE_NAME": "kelas"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_peserta_kelompok",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "peserta_kelas",
+      "REFERENCED_TABLE_NAME": "kelompok_diskusi"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_peserta_kelompok_kelas",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "uq_kelompok_kelas_id",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "peserta_kelas",
+      "REFERENCED_TABLE_NAME": "kelompok_diskusi"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_peserta_pendaftaran",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "CASCADE",
+      "TABLE_NAME": "peserta_kelas",
+      "REFERENCED_TABLE_NAME": "pendaftaran_mhs"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_peserta_penentu_kelompok",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "peserta_kelas",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_peserta_penyetuju",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "RESTRICT",
+      "DELETE_RULE": "SET NULL",
+      "TABLE_NAME": "peserta_kelas",
+      "REFERENCED_TABLE_NAME": "users"
+    },
+    {
+      "CONSTRAINT_CATALOG": "def",
+      "CONSTRAINT_SCHEMA": "ocep_db",
+      "CONSTRAINT_NAME": "fk_users_role",
+      "UNIQUE_CONSTRAINT_CATALOG": "def",
+      "UNIQUE_CONSTRAINT_SCHEMA": "ocep_db",
+      "UNIQUE_CONSTRAINT_NAME": "PRIMARY",
+      "MATCH_OPTION": "NONE",
+      "UPDATE_RULE": "CASCADE",
+      "DELETE_RULE": "RESTRICT",
+      "TABLE_NAME": "users",
+      "REFERENCED_TABLE_NAME": "roles"
+    }
+  ],
+  "actualCreateStatements": {
+    "absensi": "CREATE TABLE `absensi` (\n  `id_absensi` varchar(60) NOT NULL,\n  `id_pertemuan` varchar(50) NOT NULL,\n  `id_peserta` varchar(50) NOT NULL,\n  `status_kehadiran` enum('hadir','izin','sakit','alpa') NOT NULL DEFAULT 'alpa',\n  `waktu_absen` datetime DEFAULT NULL,\n  `diinput_oleh` varchar(50) DEFAULT NULL,\n  `catatan_evaluasi` text DEFAULT NULL,\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  PRIMARY KEY (`id_absensi`),\n  UNIQUE KEY `uq_absensi_pertemuan_peserta` (`id_pertemuan`,`id_peserta`),\n  KEY `fk_absensi_peserta` (`id_peserta`),\n  KEY `fk_absensi_penginput` (`diinput_oleh`),\n  CONSTRAINT `fk_absensi_penginput` FOREIGN KEY (`diinput_oleh`) REFERENCES `users` (`id_user`),\n  CONSTRAINT `fk_absensi_pertemuan` FOREIGN KEY (`id_pertemuan`) REFERENCES `pertemuan` (`id_pertemuan`) ON DELETE CASCADE,\n  CONSTRAINT `fk_absensi_peserta` FOREIGN KEY (`id_peserta`) REFERENCES `peserta_kelas` (`id_peserta`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "dokumen_template": "CREATE TABLE `dokumen_template` (\n  `id_template` varchar(50) NOT NULL,\n  `diunggah_oleh` varchar(50) NOT NULL,\n  `judul_dokumen` varchar(200) NOT NULL,\n  `jenis_dokumen` varchar(80) NOT NULL DEFAULT 'Template Komitmen',\n  `deskripsi` text DEFAULT NULL,\n  `file_path` varchar(255) NOT NULL,\n  `versi` varchar(30) NOT NULL DEFAULT 'v1.0',\n  `is_active` tinyint(1) NOT NULL DEFAULT 1,\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  PRIMARY KEY (`id_template`),\n  KEY `fk_template_uploader` (`diunggah_oleh`),\n  CONSTRAINT `fk_template_uploader` FOREIGN KEY (`diunggah_oleh`) REFERENCES `users` (`id_user`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "kelas": "CREATE TABLE `kelas` (\n  `id_kelas` varchar(50) NOT NULL,\n  `id_periode` varchar(50) NOT NULL,\n  `id_mentor` varchar(50) NOT NULL,\n  `ditetapkan_oleh` varchar(50) NOT NULL,\n  `nama_kelas` varchar(160) NOT NULL,\n  `jadwal_hari` varchar(80) NOT NULL DEFAULT 'Sabtu',\n  `jadwal_jam` varchar(100) NOT NULL DEFAULT '09:00 - 11:00 WIB',\n  `kuota_maksimal` int(10) unsigned NOT NULL DEFAULT 25,\n  `link_zoom_kelas` varchar(255) DEFAULT '',\n  `level_kelas` varchar(100) DEFAULT 'Intermediate Conversational',\n  `nama_mentor_display` varchar(160) DEFAULT '',\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  PRIMARY KEY (`id_kelas`),\n  UNIQUE KEY `uq_kelas_nama_periode` (`id_periode`,`nama_kelas`),\n  KEY `fk_kelas_penetap` (`ditetapkan_oleh`),\n  KEY `fk_kelas_mentor` (`id_mentor`),\n  CONSTRAINT `fk_kelas_mentor` FOREIGN KEY (`id_mentor`) REFERENCES `users` (`id_user`),\n  CONSTRAINT `fk_kelas_penetap` FOREIGN KEY (`ditetapkan_oleh`) REFERENCES `users` (`id_user`),\n  CONSTRAINT `fk_kelas_periode` FOREIGN KEY (`id_periode`) REFERENCES `periode_ocep` (`id_periode`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "kelompok_diskusi": "CREATE TABLE `kelompok_diskusi` (\n  `id_kelompok` varchar(50) NOT NULL,\n  `id_kelas` varchar(50) NOT NULL,\n  `nama_kelompok` varchar(160) NOT NULL,\n  `kuota_kelompok` int(10) unsigned NOT NULL DEFAULT 10,\n  `id_mentor` varchar(50) DEFAULT NULL,\n  `link_wa_kelompok` varchar(255) DEFAULT '',\n  `topik_bahasan` varchar(200) DEFAULT '',\n  `fasilitator` varchar(160) DEFAULT '',\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  PRIMARY KEY (`id_kelompok`),\n  UNIQUE KEY `uq_kelompok_nama_kelas` (`id_kelas`,`nama_kelompok`),\n  UNIQUE KEY `uq_kelompok_kelas_id` (`id_kelas`,`id_kelompok`),\n  KEY `fk_kelompok_mentor` (`id_mentor`),\n  CONSTRAINT `fk_kelompok_kelas` FOREIGN KEY (`id_kelas`) REFERENCES `kelas` (`id_kelas`) ON DELETE CASCADE,\n  CONSTRAINT `fk_kelompok_mentor` FOREIGN KEY (`id_mentor`) REFERENCES `users` (`id_user`) ON DELETE SET NULL\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "log_perubahan_role": "CREATE TABLE `log_perubahan_role` (\n  `id_log` int(10) unsigned NOT NULL AUTO_INCREMENT,\n  `id_user_target` varchar(50) NOT NULL,\n  `role_lama` int(10) unsigned NOT NULL,\n  `role_baru` int(10) unsigned NOT NULL,\n  `diubah_oleh` varchar(50) NOT NULL,\n  `tgl_perubahan` datetime NOT NULL DEFAULT current_timestamp(),\n  PRIMARY KEY (`id_log`),\n  KEY `fk_log_user_target` (`id_user_target`),\n  KEY `fk_log_diubah_oleh` (`diubah_oleh`),\n  KEY `fk_log_role_lama` (`role_lama`),\n  KEY `fk_log_role_baru` (`role_baru`),\n  CONSTRAINT `fk_log_diubah_oleh` FOREIGN KEY (`diubah_oleh`) REFERENCES `users` (`id_user`) ON DELETE CASCADE,\n  CONSTRAINT `fk_log_role_baru` FOREIGN KEY (`role_baru`) REFERENCES `roles` (`id_role`),\n  CONSTRAINT `fk_log_role_lama` FOREIGN KEY (`role_lama`) REFERENCES `roles` (`id_role`),\n  CONSTRAINT `fk_log_user_target` FOREIGN KEY (`id_user_target`) REFERENCES `users` (`id_user`) ON DELETE CASCADE\n) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "login_attempts": "CREATE TABLE `login_attempts` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `ip_address` varchar(45) NOT NULL,\n  `identifier` varchar(140) NOT NULL,\n  `attempted_at` int(10) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_ip_time` (`ip_address`,`attempted_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "materi": "CREATE TABLE `materi` (\n  `id_materi` varchar(50) NOT NULL,\n  `id_kelas` varchar(50) NOT NULL,\n  `diunggah_oleh` varchar(50) NOT NULL,\n  `judul_materi` varchar(200) NOT NULL,\n  `kategori_topik` varchar(100) DEFAULT 'English Conversation',\n  `deskripsi` text DEFAULT NULL,\n  `file_path` varchar(255) NOT NULL,\n  `tipe_file` varchar(25) DEFAULT 'PDF',\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  PRIMARY KEY (`id_materi`),\n  KEY `fk_materi_kelas` (`id_kelas`),\n  KEY `fk_materi_uploader` (`diunggah_oleh`),\n  CONSTRAINT `fk_materi_kelas` FOREIGN KEY (`id_kelas`) REFERENCES `kelas` (`id_kelas`) ON DELETE CASCADE,\n  CONSTRAINT `fk_materi_uploader` FOREIGN KEY (`diunggah_oleh`) REFERENCES `users` (`id_user`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "pendaftaran_mhs": "CREATE TABLE `pendaftaran_mhs` (\n  `id_pendaftaran` varchar(50) NOT NULL,\n  `id_user` varchar(50) NOT NULL,\n  `id_periode` varchar(50) NOT NULL,\n  `no_registrasi` varchar(60) NOT NULL,\n  `nim` varchar(40) NOT NULL,\n  `nama_dosen_pa` varchar(140) NOT NULL DEFAULT '-',\n  `file_ktm` varchar(255) DEFAULT '',\n  `file_jadwal` varchar(255) DEFAULT '',\n  `id_template_komitmen` varchar(50) DEFAULT NULL,\n  `file_komitmen` varchar(255) DEFAULT '',\n  `pernyataan_komitmen` text DEFAULT NULL,\n  `status_pengajuan` enum('draft','diajukan') NOT NULL DEFAULT 'draft',\n  `sumber_pendaftaran` enum('mandiri','diinput_kaprodi') NOT NULL DEFAULT 'mandiri',\n  `diinput_oleh` varchar(50) DEFAULT NULL,\n  `status_verif_admin` enum('menunggu','revisi','valid','ditolak') NOT NULL DEFAULT 'menunggu',\n  `id_admin_verifikator` varchar(50) DEFAULT NULL,\n  `catatan_verif_admin` text DEFAULT NULL,\n  `tgl_verif_admin` datetime DEFAULT NULL,\n  `status_seleksi_prodi` enum('menunggu','lolos','tidak_lolos') NOT NULL DEFAULT 'menunggu',\n  `id_kaprodi_seleksi` varchar(50) DEFAULT NULL,\n  `catatan_seleksi_prodi` text DEFAULT NULL,\n  `tgl_seleksi_prodi` datetime DEFAULT NULL,\n  `tgl_daftar` date NOT NULL,\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `tgl_pengajuan` datetime DEFAULT NULL,\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  `id_kaprodi_penanggung_jawab` varchar(50) DEFAULT NULL,\n  PRIMARY KEY (`id_pendaftaran`),\n  UNIQUE KEY `uq_pendaftaran_user_periode` (`id_user`,`id_periode`),\n  KEY `idx_pendaftaran_nim` (`nim`),\n  KEY `fk_pendaftaran_template` (`id_template_komitmen`),\n  KEY `fk_pendaftaran_diinput` (`diinput_oleh`),\n  KEY `fk_pendaftaran_verifikator` (`id_admin_verifikator`),\n  KEY `fk_pendaftaran_kaprodi` (`id_kaprodi_seleksi`),\n  KEY `idx_pendaftaran_status` (`id_periode`,`status_verif_admin`,`status_seleksi_prodi`),\n  KEY `fk_pendaftaran_penanggung_jawab` (`id_kaprodi_penanggung_jawab`),\n  CONSTRAINT `fk_pendaftaran_diinput` FOREIGN KEY (`diinput_oleh`) REFERENCES `users` (`id_user`) ON DELETE SET NULL,\n  CONSTRAINT `fk_pendaftaran_kaprodi` FOREIGN KEY (`id_kaprodi_seleksi`) REFERENCES `users` (`id_user`) ON DELETE SET NULL,\n  CONSTRAINT `fk_pendaftaran_penanggung_jawab` FOREIGN KEY (`id_kaprodi_penanggung_jawab`) REFERENCES `users` (`id_user`),\n  CONSTRAINT `fk_pendaftaran_periode` FOREIGN KEY (`id_periode`) REFERENCES `periode_ocep` (`id_periode`) ON DELETE CASCADE,\n  CONSTRAINT `fk_pendaftaran_template` FOREIGN KEY (`id_template_komitmen`) REFERENCES `dokumen_template` (`id_template`) ON DELETE SET NULL,\n  CONSTRAINT `fk_pendaftaran_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE,\n  CONSTRAINT `fk_pendaftaran_verifikator` FOREIGN KEY (`id_admin_verifikator`) REFERENCES `users` (`id_user`) ON DELETE SET NULL\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "pengumuman": "CREATE TABLE `pengumuman` (\n  `id_pengumuman` varchar(50) NOT NULL,\n  `id_penulis` varchar(50) NOT NULL,\n  `id_periode` varchar(50) DEFAULT NULL,\n  `id_kelas` varchar(50) DEFAULT NULL,\n  `judul` varchar(200) NOT NULL,\n  `isi_konten` text NOT NULL,\n  `link_zoom_umum` varchar(255) NOT NULL,\n  `jadwal_tampil` varchar(120) DEFAULT '',\n  `meeting_id` varchar(60) DEFAULT '',\n  `passcode` varchar(60) DEFAULT '',\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  PRIMARY KEY (`id_pengumuman`),\n  KEY `fk_pengumuman_penulis` (`id_penulis`),\n  KEY `fk_pengumuman_periode` (`id_periode`),\n  KEY `fk_pengumuman_kelas` (`id_kelas`),\n  CONSTRAINT `fk_pengumuman_kelas` FOREIGN KEY (`id_kelas`) REFERENCES `kelas` (`id_kelas`) ON DELETE SET NULL,\n  CONSTRAINT `fk_pengumuman_penulis` FOREIGN KEY (`id_penulis`) REFERENCES `users` (`id_user`),\n  CONSTRAINT `fk_pengumuman_periode` FOREIGN KEY (`id_periode`) REFERENCES `periode_ocep` (`id_periode`) ON DELETE SET NULL\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "periode_ocep": "CREATE TABLE `periode_ocep` (\n  `id_periode` varchar(50) NOT NULL,\n  `nama_periode` varchar(140) NOT NULL,\n  `tanggal_buka_pendaftaran` date NOT NULL,\n  `tanggal_tutup_pendaftaran` date NOT NULL,\n  `tanggal_mulai` date NOT NULL,\n  `tanggal_selesai` date NOT NULL,\n  `status_periode` enum('draft','pendaftaran','berjalan','selesai','ditutup') NOT NULL DEFAULT 'draft',\n  `dibuat_oleh` varchar(50) NOT NULL,\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  PRIMARY KEY (`id_periode`),\n  UNIQUE KEY `uq_periode_nama` (`nama_periode`),\n  KEY `fk_periode_pembuat` (`dibuat_oleh`),\n  CONSTRAINT `fk_periode_pembuat` FOREIGN KEY (`dibuat_oleh`) REFERENCES `users` (`id_user`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "pertemuan": "CREATE TABLE `pertemuan` (\n  `id_pertemuan` varchar(50) NOT NULL,\n  `id_kelas` varchar(50) NOT NULL,\n  `pertemuan_ke` int(10) unsigned NOT NULL,\n  `judul_materi` varchar(200) NOT NULL,\n  `file_materi` varchar(255) DEFAULT '',\n  `link_zoom_sesi` varchar(255) DEFAULT '',\n  `tanggal_pertemuan` date NOT NULL,\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  PRIMARY KEY (`id_pertemuan`),\n  UNIQUE KEY `uq_kelas_pertemuan` (`id_kelas`,`pertemuan_ke`),\n  CONSTRAINT `fk_pertemuan_kelas` FOREIGN KEY (`id_kelas`) REFERENCES `kelas` (`id_kelas`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "peserta_kelas": "CREATE TABLE `peserta_kelas` (\n  `id_peserta` varchar(50) NOT NULL,\n  `id_pendaftaran` varchar(50) NOT NULL,\n  `id_kelas` varchar(50) NOT NULL,\n  `id_kelompok` varchar(50) DEFAULT NULL,\n  `diplot_oleh` varchar(50) NOT NULL,\n  `kelompok_ditetapkan_oleh` varchar(50) DEFAULT NULL,\n  `tgl_penempatan_kelompok` datetime DEFAULT NULL,\n  `tgl_masuk_kelas` datetime NOT NULL DEFAULT current_timestamp(),\n  `status_kelulusan` enum('aktif','lulus','tidak_lulus') NOT NULL DEFAULT 'aktif',\n  `disetujui_oleh` varchar(50) DEFAULT NULL,\n  `disetujui_pada` datetime DEFAULT NULL,\n  `catatan_kelulusan` text DEFAULT NULL,\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  PRIMARY KEY (`id_peserta`),\n  UNIQUE KEY `id_pendaftaran` (`id_pendaftaran`),\n  KEY `fk_peserta_kelompok` (`id_kelompok`),\n  KEY `fk_peserta_diplot` (`diplot_oleh`),\n  KEY `fk_peserta_penentu_kelompok` (`kelompok_ditetapkan_oleh`),\n  KEY `fk_peserta_penyetuju` (`disetujui_oleh`),\n  KEY `idx_peserta_kelas_kelompok` (`id_kelas`,`id_kelompok`),\n  KEY `idx_riwayat_kelulusan` (`status_kelulusan`,`disetujui_pada`),\n  CONSTRAINT `fk_peserta_diplot` FOREIGN KEY (`diplot_oleh`) REFERENCES `users` (`id_user`),\n  CONSTRAINT `fk_peserta_kelas` FOREIGN KEY (`id_kelas`) REFERENCES `kelas` (`id_kelas`) ON DELETE CASCADE,\n  CONSTRAINT `fk_peserta_kelompok` FOREIGN KEY (`id_kelompok`) REFERENCES `kelompok_diskusi` (`id_kelompok`) ON DELETE SET NULL,\n  CONSTRAINT `fk_peserta_kelompok_kelas` FOREIGN KEY (`id_kelas`, `id_kelompok`) REFERENCES `kelompok_diskusi` (`id_kelas`, `id_kelompok`),\n  CONSTRAINT `fk_peserta_pendaftaran` FOREIGN KEY (`id_pendaftaran`) REFERENCES `pendaftaran_mhs` (`id_pendaftaran`) ON DELETE CASCADE,\n  CONSTRAINT `fk_peserta_penentu_kelompok` FOREIGN KEY (`kelompok_ditetapkan_oleh`) REFERENCES `users` (`id_user`) ON DELETE SET NULL,\n  CONSTRAINT `fk_peserta_penyetuju` FOREIGN KEY (`disetujui_oleh`) REFERENCES `users` (`id_user`) ON DELETE SET NULL\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "roles": "CREATE TABLE `roles` (\n  `id_role` int(10) unsigned NOT NULL AUTO_INCREMENT,\n  `role_name` varchar(30) NOT NULL,\n  `deskripsi_role` varchar(255) DEFAULT NULL,\n  PRIMARY KEY (`id_role`),\n  UNIQUE KEY `nama_role` (`role_name`),\n  CONSTRAINT `chk_roles_business` CHECK (`role_name` in ('koordinator','kaprodi','mentor','mahasiswa'))\n) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "users": "CREATE TABLE `users` (\n  `id_user` varchar(50) NOT NULL,\n  `id_role` int(10) unsigned NOT NULL,\n  `kode_identitas` varchar(40) DEFAULT NULL,\n  `nama_lengkap` varchar(150) NOT NULL,\n  `email` varchar(140) NOT NULL,\n  `password` varchar(255) NOT NULL,\n  `no_telp` varchar(35) DEFAULT '',\n  `is_active` tinyint(1) NOT NULL DEFAULT 1,\n  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),\n  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),\n  PRIMARY KEY (`id_user`),\n  UNIQUE KEY `email` (`email`),\n  KEY `fk_users_role` (`id_role`),\n  CONSTRAINT `fk_users_role` FOREIGN KEY (`id_role`) REFERENCES `roles` (`id_role`) ON UPDATE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+  }
+}

@@ -52,7 +52,7 @@ export function getCurrentRoute() {
   const normalized = pathname.toLowerCase();
   if (normalized === '/login') return '/login';
   if (normalized === '/register') return '/register';
-  if (normalized === '/dashboard') return '/dashboard';
+  if (normalized === '/dashboard' || normalized.startsWith('/dashboard/')) return normalized;
 
   return '/';
 }

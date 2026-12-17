@@ -13,6 +13,7 @@ $body = read_json_body();
 $action = $body['action'] ?? '';
 $activePeriode = get_active_periode($pdo);
 $defaultPeriodeId = trim((string) ($body['periodId'] ?? '')) ?: $activePeriode['id_periode'];
+require_once __DIR__ . '/_registration.php';
 
 // 1. Verifikasi Berkas Administrasi Pendaftaran (HANYA Koordinator)
 if ($action === 'verify') {
@@ -21,13 +22,14 @@ if ($action === 'verify') {
     $rawStatus = trim((string) ($body['status'] ?? ''));
     $catatan = trim((string) ($body['note'] ?? $body['catatan'] ?? ''));
 
+    if (!in_array(strtolower($rawStatus), ['valid', 'revisi', 'ditolak'], true)) send_error('Status verifikasi tidak valid.', 422);
     $statusCode = parse_verif_code($rawStatus);
     if ($userId === '') {
         send_error('ID mahasiswa wajib disertakan.', 422);
     }
 
     $stmt = $pdo->prepare("
-        SELECT `id_pendaftaran`, `status_pengajuan`, `status_verif_admin`
+        SELECT `id_pendaftaran`, `status_pengajuan`, `status_verif_admin`, `status_seleksi_prodi`
         FROM `pendaftaran_mhs`
         WHERE `id_user` = ? AND `id_periode` = ?
         LIMIT 1
@@ -43,7 +45,9 @@ if ($action === 'verify') {
     if ($reg['status_pengajuan'] !== 'diajukan') {
         send_error('Pendaftaran masih berstatus DRAFT. Koordinator hanya dapat memverifikasi pendaftaran yang sudah DIAJUKAN.', 422);
     }
+    if ($reg['status_seleksi_prodi'] !== 'menunggu') send_error('Administrasi yang sudah diseleksi tidak dapat diubah.', 422);
 
+    if (scalar_query($pdo, 'SELECT 1 FROM peserta_kelas WHERE id_pendaftaran=?', [$reg['id_pendaftaran']])) send_error('Peserta sudah ditempatkan; keputusan tidak dapat diubah.', 422);
     $upd = $pdo->prepare("
         UPDATE `pendaftaran_mhs`
         SET `status_verif_admin` = ?,
@@ -73,13 +77,15 @@ if ($action === 'set_selection') {
     $rawStatus = trim((string) ($body['status'] ?? ''));
     $catatan = trim((string) ($body['note'] ?? $body['catatan'] ?? ''));
 
+    assert_candidate_scope($pdo, $me, $userId, $defaultPeriodeId);
+    if (!in_array(strtolower($rawStatus), ['lolos', 'tidak_lolos'], true)) send_error('Status seleksi tidak valid.', 422);
     $seleksiCode = parse_seleksi_code($rawStatus);
     if ($userId === '') {
         send_error('ID mahasiswa wajib disertakan.', 422);
     }
 
     $stmt = $pdo->prepare("
-        SELECT `id_pendaftaran`, `status_verif_admin`, `sumber_pendaftaran`
+        SELECT `id_pendaftaran`, `status_pengajuan`, `status_verif_admin`, `sumber_pendaftaran`
         FROM `pendaftaran_mhs`
         WHERE `id_user` = ? AND `id_periode` = ?
         LIMIT 1
@@ -91,10 +97,11 @@ if ($action === 'set_selection') {
         send_error('Data pendaftaran mahasiswa tidak ditemukan.', 404);
     }
 
-    if ($reg['status_verif_admin'] !== 'valid' && $reg['sumber_pendaftaran'] !== 'diinput_kaprodi') {
+    if ($reg['status_pengajuan'] !== 'diajukan' || $reg['status_verif_admin'] !== 'valid') {
         send_error('Kaprodi hanya dapat menyeleksi pendaftar yang berkas administrasinya sudah dinyatakan VALID oleh Koordinator.', 422);
     }
 
+    if (scalar_query($pdo, 'SELECT 1 FROM peserta_kelas WHERE id_pendaftaran=?', [$reg['id_pendaftaran']])) send_error('Peserta sudah ditempatkan; keputusan tidak dapat diubah.', 422);
     $upd = $pdo->prepare("
         UPDATE `pendaftaran_mhs`
         SET `status_seleksi_prodi` = ?,
@@ -125,7 +132,8 @@ if ($action === 'set_completion') {
     $rawStatus = trim((string) ($body['status'] ?? ''));
     $catatan = trim((string) ($body['note'] ?? $body['catatan'] ?? ''));
 
-    $kelulusanCode = parse_kelulusan_code($rawStatus);
+    if ($rawStatus !== 'lulus') send_error('Hanya keputusan Lulus yang telah memiliki kebijakan.', 422);
+    $kelulusanCode = 'lulus';
     if ($userId === '' && $pesertaId === '') {
         send_error('ID mahasiswa atau peserta wajib disertakan.', 422);
     }
@@ -155,6 +163,8 @@ if ($action === 'set_completion') {
         send_error('Mahasiswa belum ditempatkan ke dalam kelas peserta_kelas. Tempatkan ke kelas terlebih dahulu.', 422);
     }
 
+    $end = scalar_query($pdo, 'SELECT p.tanggal_selesai FROM peserta_kelas pk JOIN kelas k ON k.id_kelas=pk.id_kelas JOIN periode_ocep p ON p.id_periode=k.id_periode WHERE pk.id_peserta=?', [$row['id_peserta']]);
+    if (!$end || date('Y-m-d') <= $end) send_error('Kelulusan hanya dapat ditetapkan setelah periode pembelajaran berakhir.', 422);
     $upd = $pdo->prepare("
         UPDATE `peserta_kelas`
         SET `status_kelulusan` = ?,
@@ -190,7 +200,7 @@ if ($action === 'assign_class') {
     $pdo->beginTransaction();
     try {
         $regStmt = $pdo->prepare("
-            SELECT `id_pendaftaran`, `id_periode`, `status_verif_admin`, `status_seleksi_prodi`
+            SELECT `id_pendaftaran`, `id_periode`, `status_pengajuan`, `status_verif_admin`, `status_seleksi_prodi`
             FROM `pendaftaran_mhs`
             WHERE `id_user` = ? AND `id_periode` = ?
             FOR UPDATE
@@ -203,19 +213,9 @@ if ($action === 'assign_class') {
             send_error('Data pendaftaran mahasiswa tidak ditemukan pada periode ini.', 404);
         }
 
-        if ($classId === '') {
-            $del = $pdo->prepare('DELETE FROM `peserta_kelas` WHERE `id_pendaftaran` = ?');
-            $del->execute([$reg['id_pendaftaran']]);
-            $pdo->commit();
-            send_json([
-                'ok' => true,
-                'message' => 'Mahasiswa dikeluarkan dari penempatan kelas.',
-                'data' => data_for_user($pdo, $me),
-            ]);
-        }
-
+        if ($classId === '') send_error('Penempatan tidak dihapus agar histori tetap tersimpan.', 422);
         // Aturan Bisnis: Penempatan ke peserta_kelas hanya boleh untuk status_verif_admin = 'valid' DAN status_seleksi_prodi = 'lolos'
-        if ($reg['status_verif_admin'] !== 'valid' || $reg['status_seleksi_prodi'] !== 'lolos') {
+        if ($reg['status_pengajuan'] !== 'diajukan' || $reg['status_verif_admin'] !== 'valid' || $reg['status_seleksi_prodi'] !== 'lolos') {
             $pdo->rollBack();
             send_error('Penempatan kelas ditolak: Mahasiswa wajib berstatus verifikasi administrasi VALID dan seleksi Kaprodi LOLOS.', 422);
         }
@@ -251,6 +251,7 @@ if ($action === 'assign_class') {
             }
         }
 
+        if ($existingPeserta && $existingPeserta['id_kelas'] !== $classId) send_error('Pendaftaran sudah memiliki penempatan. Perpindahan memerlukan prosedur transfer riwayat.', 422);
         if ($existingPeserta) {
             // Jika pindah kelas, kosongkan id_kelompok agar tidak menunjuk ke kelompok dari kelas lama
             $upd = $pdo->prepare("
@@ -381,253 +382,4 @@ if ($action === 'assign_group') {
     }
 }
 
-// 6. Kaprodi Menginput Calon Mahasiswa Rekomendasi Prodi secara Manual (sumber_pendaftaran = 'diinput_kaprodi')
-if ($action === 'add_candidate') {
-    $me = require_roles($pdo, ['kaprodi']);
-    $nim = trim((string) ($body['nim'] ?? ''));
-    $name = trim((string) ($body['name'] ?? ''));
-    $email = trim((string) ($body['email'] ?? ''));
-    $phone = trim((string) ($body['phone'] ?? ''));
-    $dosenPa = trim((string) ($body['dosenPa'] ?? ''));
-    $rawSelection = trim((string) ($body['selectionStatus'] ?? 'lolos'));
-    $seleksiCode = parse_seleksi_code($rawSelection);
-    $catatanSeleksi = trim((string) ($body['note'] ?? 'Direkomendasikan langsung oleh Ketua Program Studi.'));
-
-    if ($nim === '' || $name === '' || $email === '') {
-        send_error('NIM, Nama Lengkap, dan Email Kampus calon mahasiswa wajib diisi.', 422);
-    }
-
-    $dup = $pdo->prepare("
-        SELECT u.`id_user`
-        FROM `users` u
-        LEFT JOIN `pendaftaran_mhs` pm ON pm.`id_user` = u.`id_user`
-        WHERE LOWER(u.`email`) = LOWER(?) OR LOWER(COALESCE(pm.`nim`, '')) = LOWER(?)
-        LIMIT 1
-    ");
-    $dup->execute([$email, $nim]);
-    if ($dup->fetchColumn()) {
-        send_error("Mahasiswa dengan NIM $nim atau Email $email sudah terdaftar.", 409);
-    }
-
-    $newUserId = 'u-mhs-kpd-' . time() . '-' . random_int(100, 999);
-    $newRegId = 'reg-kpd-' . time() . '-' . random_int(100, 999);
-    $suffix = str_pad(substr($nim, -4), 4, '0', STR_PAD_LEFT);
-    $regNumber = 'OCEP/2026/B1/' . $suffix;
-    $today = date('Y-m-d');
-    $hashedPassword = password_hash('password123', PASSWORD_BCRYPT);
-    $mhsRoleId = get_role_id($pdo, 'mahasiswa');
-
-    $pdo->beginTransaction();
-    try {
-        $insUser = $pdo->prepare("
-            INSERT INTO `users` (`id_user`, `id_role`, `kode_identitas`, `nama_lengkap`, `email`, `password`, `no_telp`, `is_active`)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-        ");
-        $insUser->execute([$newUserId, $mhsRoleId, $nim, $name, $email, $hashedPassword, $phone]);
-
-        $insReg = $pdo->prepare("
-            INSERT INTO `pendaftaran_mhs` (
-                `id_pendaftaran`, `id_user`, `id_periode`, `no_registrasi`, `nim`, `nama_dosen_pa`,
-                `file_ktm`, `file_jadwal`, `id_template_komitmen`, `file_komitmen`, `pernyataan_komitmen`,
-                `status_pengajuan`, `sumber_pendaftaran`, `diinput_oleh`,
-                `status_verif_admin`, `status_seleksi_prodi`, `id_kaprodi_seleksi`, `catatan_seleksi_prodi`, `tgl_seleksi_prodi`, `tgl_daftar`
-            ) VALUES (
-                ?, ?, ?, ?, ?, ?,
-                ?, ?, 'tpl-1', ?, 'Rekomendasi Program Studi untuk mengikuti program OCEP.',
-                'diajukan', 'diinput_kaprodi', ?,
-                'menunggu', ?, ?, ?, NOW(), ?
-            )
-        ");
-        $insReg->execute([
-            $newRegId, $newUserId, $defaultPeriodeId, $regNumber, $nim, $dosenPa ?: 'Dosen PA Prodi',
-            "KTM_{$nim}_RekomendasiProdi.pdf",
-            "Jadwal_{$nim}_RekomendasiProdi.pdf",
-            "Komitmen_{$nim}_RekomendasiProdi.pdf",
-            $me['id'],
-            $seleksiCode,
-            $me['id'],
-            $catatanSeleksi,
-            $today,
-        ]);
-
-        $pdo->commit();
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        send_error('Gagal menyimpan kandidat rekomendasi Kaprodi: ' . $e->getMessage(), 500);
-    }
-
-    send_json([
-        'ok' => true,
-        'message' => "Calon mahasiswa \"$name\" berhasil diinput sebagai rekomendasi Kaprodi.",
-        'data' => data_for_user($pdo, $me),
-    ], 201);
-}
-
-// 7. Mahasiswa Mengubah Profil yang Diizinkan
-if ($action === 'update_profile') {
-    $me = require_roles($pdo, ['mahasiswa']);
-    $name = trim((string) ($body['name'] ?? ''));
-    $email = trim((string) ($body['email'] ?? ''));
-    $phone = trim((string) ($body['phone'] ?? ''));
-    $dosenPa = trim((string) ($body['dosenPa'] ?? ''));
-
-    if ($name === '' || $email === '') {
-        send_error('Nama lengkap dan email wajib diisi.', 422);
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        send_error('Format email tidak valid.', 422);
-    }
-
-    $pdo->beginTransaction();
-    try {
-        $updUser = $pdo->prepare('UPDATE `users` SET `nama_lengkap` = ?, `email` = ?, `no_telp` = ? WHERE `id_user` = ?');
-        $updUser->execute([$name, $email, $phone, $me['id']]);
-
-        $updReg = $pdo->prepare('UPDATE `pendaftaran_mhs` SET `nama_dosen_pa` = ? WHERE `id_user` = ? AND `id_periode` = ?');
-        $updReg->execute([$dosenPa, $me['id'], $defaultPeriodeId]);
-
-        $pdo->commit();
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        send_error('Gagal memperbarui profil: ' . $e->getMessage(), 500);
-    }
-
-    $updatedMe = session_user($pdo);
-    send_json([
-        'ok' => true,
-        'message' => 'Profil mahasiswa berhasil diperbarui.',
-        'user' => $updatedMe,
-        'data' => data_for_user($pdo, $updatedMe),
-    ]);
-}
-
-// 8. Mahasiswa Mengunggah Ulang Berkas / Mengajukan Pendaftaran Multi-Periode (Resubmit dari Revisi -> Menunggu)
-if ($action === 'update_document' || $action === 'submit_registration') {
-    $me = require_roles($pdo, ['mahasiswa']);
-
-    $regStmt = $pdo->prepare("
-        SELECT * FROM `pendaftaran_mhs`
-        WHERE `id_user` = ? AND `id_periode` = ?
-        LIMIT 1
-    ");
-    $regStmt->execute([$me['id'], $defaultPeriodeId]);
-    $reg = $regStmt->fetch();
-
-    if ($action === 'submit_registration') {
-        $nextStatusPengajuan = strtolower(trim((string) ($body['statusPengajuan'] ?? 'diajukan')));
-        if (!in_array($nextStatusPengajuan, ['draft', 'diajukan'], true)) {
-            $nextStatusPengajuan = 'diajukan';
-        }
-        $statement = trim((string) ($body['statement'] ?? ($reg['pernyataan_komitmen'] ?? 'Saya berkomitmen mengikuti seluruh rangkaian kegiatan OCEP hingga selesai.')));
-        $nimInput = trim((string) ($body['nim'] ?? ($reg['nim'] ?? $me['nim'])));
-        $dosenPaInput = trim((string) ($body['dosenPa'] ?? ($reg['nama_dosen_pa'] ?? $me['dosenPa'] ?? '-')));
-
-        if (!$reg) {
-            // Pendaftaran multi-periode baru untuk periode yang dipilih mahasiswa
-            $prdCheck = $pdo->prepare('SELECT `status_periode` FROM `periode_ocep` WHERE `id_periode` = ? LIMIT 1');
-            $prdCheck->execute([$defaultPeriodeId]);
-            $prdStatus = $prdCheck->fetchColumn();
-            if (!$prdStatus) {
-                send_error('Periode OCEP yang dipilih tidak ditemukan.', 404);
-            }
-            if (!in_array($prdStatus, ['pendaftaran', 'berjalan'], true)) {
-                send_error('Periode OCEP yang dipilih sedang tidak membuka pendaftaran.', 422);
-            }
-
-            $newRegId = 'reg-mhs-' . time() . '-' . random_int(100, 999);
-            $suffix = str_pad(substr($nimInput ?: '0000', -4), 4, '0', STR_PAD_LEFT);
-            $regNumber = 'OCEP/' . date('Y') . '/' . strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $defaultPeriodeId), -2)) . '/' . $suffix;
-            $ins = $pdo->prepare("
-                INSERT INTO `pendaftaran_mhs` (
-                    `id_pendaftaran`, `id_user`, `id_periode`, `no_registrasi`, `nim`, `nama_dosen_pa`,
-                    `file_ktm`, `file_jadwal`, `id_template_komitmen`, `file_komitmen`, `pernyataan_komitmen`,
-                    `status_pengajuan`, `sumber_pendaftaran`, `diinput_oleh`,
-                    `status_verif_admin`, `status_seleksi_prodi`, `tgl_daftar`
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'tpl-1', ?, ?, ?, 'mandiri', ?, 'menunggu', 'menunggu', ?)
-            ");
-            $ins->execute([
-                $newRegId, $me['id'], $defaultPeriodeId, $regNumber, $nimInput, $dosenPaInput,
-                "KTM_{$nimInput}.pdf", "Jadwal_{$nimInput}.pdf", "Komitmen_{$nimInput}.pdf",
-                $statement, $nextStatusPengajuan, $me['id'], date('Y-m-d'),
-            ]);
-        } else {
-            // Aturan Bisnis: Jika status_verif_admin sebelumnya 'revisi' dan mahasiswa mengirim ulang, kembalikan ke 'menunggu'
-            $nextVerifStatus = $reg['status_verif_admin'];
-            if ($nextStatusPengajuan === 'diajukan' && $reg['status_verif_admin'] === 'revisi') {
-                $nextVerifStatus = 'menunggu';
-            }
-
-            $upd = $pdo->prepare("
-                UPDATE `pendaftaran_mhs`
-                SET `status_pengajuan` = ?,
-                    `pernyataan_komitmen` = ?,
-                    `status_verif_admin` = ?
-                WHERE `id_pendaftaran` = ?
-            ");
-            $upd->execute([$nextStatusPengajuan, $statement, $nextVerifStatus, $reg['id_pendaftaran']]);
-        }
-
-        $updatedMe = session_user($pdo);
-        send_json([
-            'ok' => true,
-            'message' => $nextStatusPengajuan === 'diajukan'
-                ? 'Formulir pendaftaran berhasil diajukan untuk diverifikasi Koordinator.'
-                : 'Formulir pendaftaran disimpan sebagai Draft.',
-            'user' => $updatedMe,
-            'data' => data_for_user($pdo, $updatedMe),
-        ]);
-    }
-
-    if (!$reg) {
-        send_error('Data pendaftaran pada periode ini tidak ditemukan. Simpan Draft terlebih dahulu.', 404);
-    }
-
-    $docType = strtolower(trim((string) ($body['docType'] ?? '')));
-    $docPayload = is_array($body['document'] ?? null) ? $body['document'] : [];
-
-    if (!in_array($docType, ['ktm', 'jadwal', 'komitmen'], true) || empty($docPayload['name'])) {
-        send_error('Tipe dokumen atau berkas tidak valid.', 422);
-    }
-
-    $colMap = [
-        'ktm' => 'file_ktm',
-        'jadwal' => 'file_jadwal',
-        'komitmen' => 'file_komitmen',
-    ];
-    $col = $colMap[$docType];
-    $cleanFileName = basename((string) $docPayload['name']);
-
-    // Pertahankan status_pengajuan (jangan mengubah 'draft' menjadi 'diajukan' hanya karena upload file)
-    $currentPengajuan = $reg['status_pengajuan'];
-    $nextVerif = ($currentPengajuan === 'diajukan' && $reg['status_verif_admin'] === 'revisi')
-        ? 'menunggu'
-        : $reg['status_verif_admin'];
-
-    $sql = "UPDATE `pendaftaran_mhs` SET `$col` = ?, `status_verif_admin` = ?";
-    $params = [$cleanFileName, $nextVerif];
-
-    if ($docType === 'komitmen' && isset($docPayload['statement']) && trim((string) $docPayload['statement']) !== '') {
-        $sql .= ", `pernyataan_komitmen` = ?";
-        $params[] = trim((string) $docPayload['statement']);
-    }
-    $sql .= " WHERE `id_pendaftaran` = ?";
-    $params[] = $reg['id_pendaftaran'];
-
-    $pdo->prepare($sql)->execute($params);
-
-    $updatedMe = session_user($pdo);
-    send_json([
-        'ok' => true,
-        'message' => ($currentPengajuan === 'diajukan' && $reg['status_verif_admin'] === 'revisi')
-            ? "Berkas " . strtoupper($docType) . " berhasil dikirim ulang. Status verifikasi kembali menjadi Menunggu Verifikasi."
-            : "Berkas " . strtoupper($docType) . " berhasil diunggah.",
-        'user' => $updatedMe,
-        'data' => data_for_user($pdo, $updatedMe),
-    ]);
-}
-
-send_error('Action tidak dikenali pada endpoint students.', 400);
+send_error('Tindakan tidak dikenali.', 404);

@@ -104,7 +104,12 @@ function extract_zip_entries(string $filePath): array
         $zip = new ZipArchive();
         if ($zip->open($filePath) === true) {
             $entries = [];
+            $totalSize = 0;
+            if ($zip->numFiles > 200) send_error('Arsip Excel memiliki terlalu banyak bagian.', 422);
             for ($i = 0; $i < $zip->numFiles; $i++) {
+                $stat = $zip->statIndex($i);
+                $totalSize += (int) $stat['size'];
+                if ($totalSize > 30 * 1024 * 1024) send_error('Isi arsip Excel melebihi batas 30 MB.', 422);
                 $name = $zip->getNameIndex($i);
                 $entries[$name] = $zip->getFromIndex($i);
             }
@@ -135,7 +140,7 @@ function extract_zip_entries(string $filePath): array
         if ($head['method'] === 0) {
             $entries[$name] = $compData;
         } elseif ($head['method'] === 8) {
-            $inflated = @gzinflate($compData);
+            $inflated = @gzinflate($compData, 30 * 1024 * 1024);
             if ($inflated !== false) {
                 $entries[$name] = $inflated;
             }
@@ -262,7 +267,7 @@ function parse_xlsx_file(string $filePath): array
 
     $sharedStrings = [];
     if (!empty($entries['xl/sharedStrings.xml'])) {
-        $ssXml = @simplexml_load_string($entries['xl/sharedStrings.xml']);
+        $ssXml = @simplexml_load_string($entries['xl/sharedStrings.xml'], 'SimpleXMLElement', LIBXML_NONET);
         if ($ssXml !== false) {
             foreach ($ssXml->si as $si) {
                 if (isset($si->t)) {
@@ -280,7 +285,7 @@ function parse_xlsx_file(string $filePath): array
         }
     }
 
-    $sheetXml = @simplexml_load_string($entries['xl/worksheets/sheet1.xml']);
+    $sheetXml = @simplexml_load_string($entries['xl/worksheets/sheet1.xml'], 'SimpleXMLElement', LIBXML_NONET);
     if ($sheetXml === false || !isset($sheetXml->sheetData)) {
         return [];
     }
@@ -293,6 +298,7 @@ function parse_xlsx_file(string $filePath): array
             $ref = (string) $c['r'];
             $type = (string) $c['t'];
             $colIdx = $ref !== '' ? xlsx_col_to_index($ref) : ($maxCol + 1);
+            if ($colIdx > 100 || count($rows) >= 5001) send_error('Dimensi Excel melebihi batas impor.', 422);
             $val = '';
 
             if ($type === 's') {

@@ -1,0 +1,49 @@
+import { Plus, Pencil, Trash2, ExternalLink } from 'lucide-react';
+import { upload } from '../portalData';
+import { Badge, DataTable, RecordForm, Empty } from './ui';
+
+const col = (key, label, render) => ({ key, label, render });
+const opts = rows => rows.map(r => ({ value: r.id, label: r.name || r.title }));
+const optional = { required: false };
+const input = (key, label, rest = {}) => ({ key, label, ...rest });
+
+export default function Resources({ tab, data, me, periodId, act, edit, confirm, preview }) {
+  const coordinator = me.role === 'koordinator';
+  const classes = data.classes.filter(c => c.periodId === periodId);
+  const classIds = classes.map(c => c.id);
+  const mentors = data.users.filter(u => u.role === 'mentor' && u.isActive);
+  const classSelect = input('classId', 'Kelas', { options: opts(classes) });
+  const mentorSelect = input('mentorId', 'Mentor', { options: opts(mentors) });
+  const text = (key, label) => input(key, label, { type: 'textarea', ...optional });
+  const file = input('file', 'Berkas', { type: 'file', accept: '.pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png' });
+  const classFields = [input('name', 'Nama kelas', { maxLength: 160 }), input('periodId', 'Periode', { options: opts(data.periods) }), mentorSelect, input('day', 'Hari'), input('time', 'Jam'), input('quota', 'Kuota maksimal', { type: 'number', min: 1 }), input('zoomLink', 'Tautan Zoom', { type: 'url', ...optional }), input('level', 'Deskripsi tingkat', optional)];
+  const periodFields = [input('name', 'Nama periode', { maxLength: 140 }), ...[['openRegDate', 'Tanggal buka pendaftaran'], ['closeRegDate', 'Tanggal tutup pendaftaran'], ['startDate', 'Tanggal mulai pembelajaran'], ['endDate', 'Tanggal selesai pembelajaran']].map(([key, label]) => input(key, label, { type: 'date' })), input('status', 'Status periode', { options: ['draft', 'pendaftaran', 'berjalan', 'selesai', 'ditutup'] })];
+  const resource = {
+    periods: { title: 'periode', rows: data.periods, fields: periodFields, action: 'period_create', update: 'period_update', idKey: 'periodId', remove: 'period_delete', columns: [col('name', 'Nama periode'), col('openRegDate', 'Buka pendaftaran'), col('closeRegDate', 'Tutup pendaftaran'), col('startDate', 'Mulai'), col('endDate', 'Selesai'), col('status', 'Status', r => <Badge>{r.status}</Badge>)] },
+    classes: { title: 'kelas', rows: classes, fields: classFields, action: 'class_create', update: 'class_update', idKey: 'classId', remove: 'class_delete', columns: [col('name', 'Nama kelas'), col('mentor', 'Mentor'), col('schedule', 'Jadwal'), col('quota', 'Kuota'), col('enrolled', 'Terisi', c => data.registrations.filter(r => r.classId === c.id).length), col('remaining', 'Sisa', c => Math.max(0, c.quota - data.registrations.filter(r => r.classId === c.id).length)), col('zoomLink', 'Zoom', c => c.zoomLink ? <a href={c.zoomLink} target="_blank" rel="noreferrer">Buka Zoom <ExternalLink size={12} /></a> : 'Belum tersedia')] },
+    groups: { title: 'kelompok', rows: data.groups.filter(g => classIds.includes(g.classId)), fields: [input('name', 'Nama kelompok'), classSelect, input('quota', 'Kuota kelompok', { type: 'number', min: 1 }), ...(coordinator ? [{ ...mentorSelect, ...optional }] : []), input('waLink', 'Tautan WhatsApp', { type: 'url', ...optional }), input('topic', 'Topik diskusi', optional), input('facilitator', 'Fasilitator', optional)], action: 'group_create', update: 'group_update', remove: 'group_delete', idKey: 'groupId', columns: [col('name', 'Kelompok'), col('classId', 'Kelas', g => classes.find(c => c.id === g.classId)?.name), col('quota', 'Kuota'), col('members', 'Anggota', g => data.registrations.filter(r => r.groupId === g.id).length), col('topic', 'Topik'), col('waLink', 'WhatsApp', g => g.waLink ? <a href={g.waLink} target="_blank" rel="noreferrer">Buka grup</a> : 'Belum tersedia')] },
+    sessions: { title: 'pertemuan', rows: data.sessions.filter(s => classIds.includes(s.classId)), fields: [classSelect, input('sessionNumber', 'Nomor pertemuan', { type: 'number', min: 1 }), input('title', 'Topik pertemuan'), input('date', 'Tanggal', { type: 'date' }), input('zoomLink', 'Tautan Zoom', { type: 'url', ...optional })], action: 'session_create', update: 'session_create', columns: [col('sessionNumber', 'Pertemuan'), col('className', 'Kelas'), col('title', 'Topik'), col('date', 'Tanggal'), col('zoomLink', 'Zoom', s => s.zoomLink ? <a href={s.zoomLink} target="_blank" rel="noreferrer">Buka pertemuan</a> : 'Belum tersedia')] },
+    materials: { title: 'materi', rows: data.materials.filter(m => classIds.includes(m.classId)), fields: [input('title', 'Judul materi'), classSelect, input('category', 'Kategori', optional), text('description', 'Deskripsi'), file], action: 'material_create', update: 'material_update', remove: 'material_delete', idKey: 'id', folder: 'materi', columns: [col('title', 'Judul materi'), col('classId', 'Kelas', m => classes.find(c => c.id === m.classId)?.name), col('uploadedAt', 'Diunggah'), col('description', 'Deskripsi'), col('fileName', 'Berkas', m => <button className="o-text-button" onClick={() => preview({ ...m, url: m.fileUrl })}>Lihat / unduh</button>)] },
+    templates: { title: 'template', rows: data.templates, fields: [input('title', 'Judul dokumen'), input('category', 'Jenis dokumen'), input('version', 'Versi'), text('description', 'Deskripsi'), file], action: 'template_create', update: 'template_update', remove: 'template_delete', idKey: 'id', folder: 'template', columns: [col('title', 'Judul'), col('version', 'Versi'), col('category', 'Jenis'), col('active', 'Status', t => <Badge>{t.isActive ? 'aktif' : 'ditutup'}</Badge>), col('fileName', 'Berkas', t => <button className="o-text-button" onClick={() => preview({ ...t, url: t.fileUrl })}>Lihat / unduh</button>)] },
+    announcements: { title: 'pengumuman', rows: data.announcements.filter(a => !a.periodId || a.periodId === periodId), fields: [input('title', 'Judul'), text('note', 'Isi pengumuman'), { ...classSelect, ...optional }, input('date', 'Informasi jadwal', optional), input('zoomLink', 'Tautan Zoom', { type: 'url' }), input('meetingId', 'Meeting ID', optional), input('passcode', 'Passcode', optional)], action: 'announcement_create', update: 'announcement_update', remove: 'announcement_delete', idKey: 'id', columns: [col('title', 'Judul'), col('note', 'Isi pengumuman'), col('targetClass', 'Lingkup'), col('date', 'Jadwal'), col('zoomLink', 'Zoom', a => a.zoomLink ? <div><a href={a.zoomLink} target="_blank" rel="noreferrer">Buka Zoom</a><small>{a.meetingId} {a.passcode && `· ${a.passcode}`}</small></div> : 'Belum tersedia')] },
+  }[tab];
+  if (!resource) return <Empty />;
+  const canWrite = coordinator || (tab === 'groups' && me.role === 'mentor');
+  const showForm = (row = null) => edit({ title: `${row ? 'Ubah' : 'Tambah'} ${resource.title}`, fields: resource.fields.map(f => row && f.type === 'file' ? { ...f, required: false, hint: 'Kosongkan untuk mempertahankan berkas existing.' } : f), initial: row || { periodId, status: 'draft', quota: 20 }, submit: async values => {
+    const payload = { ...values, action: row ? resource.update : resource.action, ...(row && resource.idKey ? { [resource.idKey]: row.id } : {}) };
+    if (resource.folder && values.file) {
+      const result = await upload(values.file, resource.folder, periodId);
+      payload.fileName = result.fileName;
+      payload.fileType = result.fileName.split('.').pop().toUpperCase();
+      delete payload.file;
+    }
+    delete payload.file;
+    if (resource.folder && row && !values.file) delete payload.fileName;
+    await act('academic.php', payload);
+  } });
+  return <><div className="o-actions">{canWrite && <button className="o-btn primary" onClick={() => showForm()}><Plus size={16} />Tambah {resource.title}</button>}</div><DataTable rows={resource.rows} columns={[...resource.columns, ...(canWrite ? [{ label: 'Tindakan', render: r => <div className="o-row-actions">{resource.update && <button className="o-btn small" onClick={() => showForm(r)}><Pencil size={14} />Ubah</button>}{tab === 'templates' && <button className="o-btn small" onClick={() => confirm(`Ubah status template ${r.title}?`, () => act('academic.php', { action: 'template_toggle', id: r.id, isActive: !r.isActive }))}>{r.isActive ? 'Nonaktifkan' : 'Aktifkan'}</button>}{resource.remove && <button className="o-btn small danger" aria-label={`Hapus ${r.name || r.title}`} onClick={() => confirm(`Hapus ${resource.title} ini? Data yang masih terkait atau memiliki histori akan ditolak.`, () => act('academic.php', { action: resource.remove, [resource.idKey]: r.id }))}><Trash2 size={14} /></button>}</div> }] : [])]} />{['groups', 'classes'].includes(tab) && <section className="o-panel"><h2>Daftar peserta dan kelompok</h2><DataTable rows={data.registrations.filter(r => classIds.includes(r.classId))} columns={[col('nim', 'NIM'), col('name', 'Nama mahasiswa'), col('className', 'Kelas'), col('groupId', 'Kelompok', r => data.groups.find(g => g.id === r.groupId)?.name || 'Belum ditetapkan')]} /></section>}</>;
+}
+
+export function CandidateForm({ act }) {
+  return <section className="o-panel o-narrow"><h2>Data calon mahasiswa</h2><p>Calon disimpan sebagai draft. Mahasiswa harus melengkapi berkas, mengajukan, dan melalui verifikasi Koordinator sebelum seleksi.</p><RecordForm fields={[input('nim', 'NIM'), input('name', 'Nama lengkap'), input('email', 'Email kampus', { type: 'email', hint: 'Domain @budiluhur.ac.id' }), input('phone', 'Nomor telepon', { type: 'tel' }), input('dosenPa', 'Nama dosen PA'), input('password', 'Password awal', { type: 'password', minLength: 10, hint: 'Minimal 10 karakter, huruf dan angka. Sampaikan melalui kanal yang aman.' })]} onSubmit={values => act('students.php', { action: 'add_candidate', ...values })} /></section>;
+}

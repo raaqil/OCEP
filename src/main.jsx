@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -31,7 +31,14 @@ import {
   Video,
   X,
 } from "lucide-react";
-import PortalSystem from "./PortalSystem";
+const PortalSystem = lazy(() => import("./PortalSystem"));
+import { publicPeriods } from './portalData';
+import './portal.css';
+function PublicPeriods() {
+  const [periods, setPeriods] = useState([]);
+  useEffect(() => { let active = true; publicPeriods().then(r => { if (active && r.ok) setPeriods(r.periods); }); return () => { active = false; }; }, []);
+  return <div className="public-periods">{periods.map(p => <article key={p.id}><h3>{p.name}</h3><p>Pendaftaran: {p.openRegDate} sampai {p.closeRegDate}</p><p>{p.status === 'pendaftaran' && p.openRegDate <= new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Jakarta'}) && p.closeRegDate >= new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Jakarta'}) ? 'Pendaftaran terbuka' : 'Lihat jadwal periode sebelum mengajukan'}</p></article>)}</div>;
+}
 import { useRoute } from "./router";
 import "./styles.css";
 
@@ -40,8 +47,7 @@ const navigation = [
   ["Tentang Program", "about"],
   ["Kegiatan", "activities"],
   ["Dokumentasi", "gallery"],
-  ["Pengalaman", "experiences"],
-  ["Portal SIAKAD", "portal-section"],
+  ["Pendaftaran", "registration-flow"],
   ["FAQ", "faq"],
 ];
 
@@ -67,7 +73,7 @@ const pillars = [
   {
     icon: Award,
     title: "Pengakuan & Portofolio Akademik",
-    text: "Penilaian keaktifan berkala, verifikasi kehadiran, serta sertifikat resmi dari Universitas Budi Luhur dan mitra program.",
+    text: "Materi pembelajaran dan pendampingan mentor untuk mendukung latihan percakapan serta refleksi selama program.",
     color: "red",
   },
 ];
@@ -121,29 +127,8 @@ const timelineSteps = [
   },
   {
     step: "Tahap 4",
-    title: "Evaluasi & Sertifikasi Kelulusan",
-    desc: "Perekapan absensi, penilaian tugas akhir kelompok, serta penetapan status kelulusan peserta berprestasi.",
-  },
-];
-
-const realStories = [
-  {
-    name: "Raka Pratama Putra",
-    role: "Mahasiswa TI Universitas Budi Luhur",
-    cohort: "OCEP Peserta Batch 1",
-    text: "Awalnya saya gugup berbicara bahasa Inggris. Di OCEP, suasananya sangat suportif. Kami saling belajar bahasa dan sekarang saya punya rekan diskusi tetap dari Tokyo.",
-  },
-  {
-    name: "Nadia Ayu Lestari",
-    role: "Mahasiswa Sistem Informasi UBL",
-    cohort: "OCEP Peserta Batch 1",
-    text: "Sesi presentasi budaya membuka mata saya tentang etika komunikasi di Jepang. Modul materi di portal sangat membantu memperkaya kosakata sehari-hari.",
-  },
-  {
-    name: "Siti Sarah Azzahra",
-    role: "Mahasiswa Ilmu Komunikasi UBL",
-    cohort: "OCEP Peserta Batch 1",
-    text: "Breakout room bersama mahasiswa Jepang membuat kami bisa berdiskusi mendalam tentang film, musik, dan rencana studi lanjut. Sangat direkomendasikan!",
+    title: "Penyelesaian Program",
+    desc: "Koordinator meninjau pelaksanaan dan menetapkan hasil akhir setelah periode program berakhir.",
   },
 ];
 
@@ -166,7 +151,7 @@ const questions = [
   ],
   [
     "Apakah peserta mendapatkan sertifikat?",
-    "Ya, mahasiswa yang memenuhi kuota kehadiran minimal dan menyelesaikan rangkaian kegiatan akan memperoleh status Lulus serta sertifikat resmi OCEP.",
+    "Informasi dokumen hasil program dan ketentuan penyelesaian dapat dikonfirmasi kepada pengelola. Kriteria kelulusan belum ditetapkan dalam sistem.",
   ],
 ];
 
@@ -211,7 +196,7 @@ function App() {
   const modalOpen = overview || galleryIndex !== null;
 
   const isPortalRoute =
-    route === "/login" || route === "/register" || route === "/dashboard";
+    route === "/login" || route === "/register" || route.startsWith("/dashboard");
 
   useEffect(() => {
     if (isPortalRoute) return;
@@ -250,11 +235,11 @@ function App() {
 
   if (isPortalRoute) {
     return (
-      <PortalSystem
+      <Suspense fallback={<div className="portal-loading" role="status">Memuat OCEP...</div>}><PortalSystem
         route={route}
         onNavigate={navigate}
         onClose={() => navigate("/")}
-      />
+      /></Suspense>
     );
   }
 
@@ -322,7 +307,7 @@ function App() {
                 <span>UNIVERSITAS BUDI LUHUR</span>
                 <span className="badge-divider">×</span>
                 <span className="flag flag-jp" />
-                <span>JAPAN YOUTH EXCHANGE</span>
+                <span>INDONESIA — JEPANG</span>
               </div>
 
               <h1>
@@ -366,8 +351,8 @@ function App() {
                 </div>
                 <div className="metric-divider" />
                 <div className="metric-item">
-                  <strong>Tersertifikasi</strong>
-                  <span>SIAKAD & Rekognisi</span>
+                  <strong>Terarah</strong>
+                  <span>Materi & Pendampingan</span>
                 </div>
               </div>
             </div>
@@ -390,9 +375,6 @@ function App() {
                       global
                     </small>
                   </div>
-                  <span className="live-status-pill">
-                    <span className="live-dot" /> Program Aktif
-                  </span>
                 </div>
               </div>
             </div>
@@ -434,21 +416,19 @@ function App() {
                 <div className="feature-check">
                   <Check size={18} className="text-red" />
                   <span>
-                    Dosen PA & Pembimbing terlibat dalam validasi peserta
+                    Administrasi diperiksa oleh Koordinator sebelum seleksi Kaprodi
                   </span>
                 </div>
                 <div className="feature-check">
                   <Check size={18} className="text-red" />
                   <span>
-                    Materi kurikulum terstruktur dan diunggah langsung oleh
-                    mentor
+                    Materi disediakan Koordinator dan pembelajaran didampingi mentor
                   </span>
                 </div>
                 <div className="feature-check">
                   <Check size={18} className="text-red" />
                   <span>
-                    Absensi dan rekapan penilaian terpantau langsung melalui
-                    portal
+                    Kelas, kelompok, jadwal, dan dokumen tersedia melalui akun peserta
                   </span>
                 </div>
               </div>
@@ -511,12 +491,17 @@ function App() {
         <section id="gallery" className="gallery section-space">
           <div className="container">
             <SectionHeading title="Dokumentasi & Ruang Kolaborasi" />
+            <p className="section-description">Foto ilustratif suasana belajar dan kolaborasi; belum merupakan dokumentasi kegiatan OCEP.</p>
             <div className="gallery-layout-grid">
               {programActivities.map((item, idx) => (
                 <div
                   className="gallery-frame"
                   key={item.title}
                   onClick={() => setGalleryIndex(idx)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Lihat ilustrasi ${item.title}`}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setGalleryIndex(idx); } }}
                 >
                   <img
                     src={`.${item.image}`}
@@ -538,127 +523,20 @@ function App() {
           </div>
         </section>
 
-        <section id="experiences" className="experiences section-space">
+
+
+        <section id="registration-flow" className="section-space bg-blue-soft">
           <div className="container">
-            <SectionHeading title="Pengalaman Peserta OCEP" />
-            <div className="stories-grid">
-              {realStories.map(({ name, role, cohort, text }) => (
-                <article className="story-card" key={name}>
-                  <p className="story-body">“{text}”</p>
-                  <div className="story-author">
-                    <div className="author-avatar">{name.charAt(0)}</div>
-                    <div>
-                      <strong>{name}</strong>
-                      <small>{role}</small>
-                      <span className="author-cohort">{cohort}</span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="portal-section" className="portal-showcase section-space">
-          <div className="container">
-            <SectionHeading title="Portal Terpadu SIAKAD OCEP" />
-            <div className="portal-roles-grid">
-              <div className="role-showcase-box">
-                <div className="role-box-header">
-                  <div className="pillar-icon red">
-                    <UserPlus size={22} />
-                  </div>
-                  <div>
-                    <h3>Mahasiswa Peserta</h3>
-                    <small>Pendaftaran & Materi</small>
-                  </div>
-                </div>
-                <p>
-                  Registrasi mandiri per periode (Draft/Diajukan), unduh
-                  template surat komitmen, unggah berkas ke storage privat, dan
-                  akses materi serta link Zoom.
-                </p>
-                <button
-                  type="button"
-                  className="button button-primary btn-sm full-width"
-                  onClick={() => navigate("/register")}
-                >
-                  Buka Formulir Pendaftaran
-                </button>
-              </div>
-
-              <div className="role-showcase-box">
-                <div className="role-box-header">
-                  <div className="pillar-icon blue">
-                    <BookOpen size={22} />
-                  </div>
-                  <div>
-                    <h3>Kaprodi</h3>
-                    <small>Seleksi Akademik Prodi</small>
-                  </div>
-                </div>
-                <p>
-                  Meninjau pendaftar yang telah terverifikasi administrasi,
-                  menginput mahasiswa rekomendasi prodi, serta menetapkan hasil
-                  seleksi akademik (Lolos/Tidak Lolos).
-                </p>
-                <button
-                  type="button"
-                  className="button button-outline btn-sm full-width"
-                  onClick={() => navigate("/login")}
-                >
-                  Login Kaprodi
-                </button>
-              </div>
-
-              <div className="role-showcase-box">
-                <div className="role-box-header">
-                  <div className="pillar-icon blue">
-                    <Layers size={22} />
-                  </div>
-                  <div>
-                    <h3>Mentor Kelas</h3>
-                    <small>Kelompok & Presensi .xlsx</small>
-                  </div>
-                </div>
-                <p>
-                  Mengelola pembagian peserta kelas ke sub-kelompok diskusi,
-                  mengisi presensi tiap pertemuan, serta melakukan Import &
-                  Export rekap absensi Excel (.xlsx).
-                </p>
-                <button
-                  type="button"
-                  className="button button-outline btn-sm full-width"
-                  onClick={() => navigate("/login")}
-                >
-                  Login Mentor
-                </button>
-              </div>
-
-              <div className="role-showcase-box">
-                <div className="role-box-header">
-                  <div className="pillar-icon red">
-                    <GraduationCap size={22} />
-                  </div>
-                  <div>
-                    <h3>Koordinator</h3>
-                    <small>Manajemen Penuh OCEP</small>
-                  </div>
-                </div>
-                <p>
-                  Mengelola periode OCEP, template komitmen, verifikasi berkas,
-                  kelas & kuota, plotting peserta, materi utama, pengumuman
-                  Zoom, user role, dan kelulusan akhir.
-                </p>
-                <button
-                  type="button"
-                  className="button button-outline btn-sm full-width"
-                  onClick={() => navigate("/login")}
-                >
-                  Login Koordinator
-                </button>
-              </div>
-            </div>
+            <SectionHeading title="Mulai perjalanan OCEP Anda" />
+            <p className="section-description">Latih percakapan bahasa Inggris melalui pembelajaran dan pertukaran budaya bersama.</p>
+            <ol className="registration-steps">
+              <li><strong>Buat akun mahasiswa</strong><p>Gunakan email kampus @budiluhur.ac.id.</p></li>
+              <li><strong>Lengkapi pendaftaran</strong><p>Pilih periode, isi data, dan unggah KTM, jadwal kuliah, serta surat komitmen.</p></li>
+              <li><strong>Ajukan berkas</strong><p>Koordinator memeriksa administrasi dan menghubungi Anda bila ada kebutuhan revisi.</p></li>
+              <li><strong>Ikuti pembelajaran</strong><p>Akses kelas, kelompok, materi, dan pertemuan melalui akun Anda setelah penempatan.</p></li>
+            </ol>
+            <PublicPeriods />
+            <button className="button button-primary" onClick={() => navigate("/register")}>Daftar Mahasiswa</button>
           </div>
         </section>
 
@@ -681,12 +559,7 @@ function App() {
               <div className="partner-symbol">
                 <span>Program Kolaborasi Antarbangsa</span>
               </div>
-              <div className="japan-brand">
-                <div>
-                  <strong>Japan Exchange Community</strong>
-                  <span>日本の学習パートナー</span>
-                </div>
-              </div>
+              <div className="japan-brand"><strong>Pertukaran budaya Indonesia–Jepang</strong></div>
             </div>
           </div>
         </section>
@@ -752,8 +625,7 @@ function App() {
           </div>
           <div className="footer-links">
             <h4>Layanan Peserta</h4>
-            <a href="#portal-section">Portal SIAKAD</a>
-            <a href="#experiences">Pengalaman Peserta</a>
+            <a href="#registration-flow">Pendaftaran</a>
             <a href="#faq">FAQ</a>
           </div>
           <div className="footer-contact">

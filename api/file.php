@@ -1,84 +1,35 @@
 <?php
-/**
- * Endpoint Otorisasi Berkas Privat (KTM, Jadwal Kuliah, Surat Komitmen, Materi & Template)
- * Melindungi berkas mahasiswa dari akses publik tanpa otorisasi role terkait.
- */
 require_once __DIR__ . '/_bootstrap.php';
-
 $pdo = get_pdo();
 $me = require_auth($pdo);
-
-$folder = strtolower(trim((string) ($_GET['folder'] ?? '')));
-$file = basename(trim((string) ($_GET['file'] ?? '')));
-$ownerId = trim((string) ($_GET['owner'] ?? ''));
-
-$allowedFolders = ['ktm', 'jadwal', 'komitmen', 'materi', 'template', 'dokumen'];
-if (!in_array($folder, $allowedFolders, true) || $file === '') {
-    send_error('Parameter berkas tidak valid.', 400);
-}
-
-// Otorisasi ketat untuk berkas privat pendaftaran mahasiswa (ktm, jadwal, komitmen)
+$folder = (string) ($_GET['folder'] ?? '');
+$file = (string) ($_GET['file'] ?? '');
+if ($file === '' || basename($file) !== $file || str_contains($file, '\\')) send_error('Berkas tidak valid.', 422);
+$allowed = false;
 if (in_array($folder, ['ktm', 'jadwal', 'komitmen'], true)) {
-    $role = $me['role'];
-    if ($role === 'mentor') {
-        send_error('Mentor tidak memiliki akses ke dokumen administrasi pribadi mahasiswa.', 403);
+    $col = ['ktm' => 'file_ktm', 'jadwal' => 'file_jadwal', 'komitmen' => 'file_komitmen'][$folder];
+    $stmt = $pdo->prepare("SELECT id_user,id_periode,diinput_oleh,id_kaprodi_penanggung_jawab FROM pendaftaran_mhs WHERE `$col`=?");
+    $stmt->execute([$file]);
+    foreach ($stmt->fetchAll() as $r) {
+        if ($me['role'] === 'koordinator' || ($me['role'] === 'mahasiswa' && $r['id_user'] === $me['id']) || ($me['role'] === 'kaprodi' && ($r['id_kaprodi_penanggung_jawab'] ?? $r['diinput_oleh']) === $me['id'])) $allowed = true;
     }
-    if ($role === 'mahasiswa') {
-        // Mahasiswa hanya boleh mengakses berkas miliknya sendiri
-        if ($ownerId !== '' && $ownerId !== $me['id']) {
-            send_error('Anda dilarang mengakses berkas milik mahasiswa lain.', 403);
-        }
-        $colMap = [
-            'ktm' => 'file_ktm',
-            'jadwal' => 'file_jadwal',
-            'komitmen' => 'file_komitmen',
-        ];
-        $col = $colMap[$folder];
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM `pendaftaran_mhs` WHERE `id_user` = ? AND `$col` LIKE ?");
-        $stmt->execute([$me['id'], '%' . $file]);
-        if ((int) $stmt->fetchColumn() === 0 && strpos($file, $me['nim']) === false) {
-            send_error('Berkas tidak ditemukan pada data pendaftaran Anda.', 403);
-        }
+} elseif ($folder === 'materi') {
+    $stmt = $pdo->prepare('SELECT id_kelas FROM materi WHERE file_path=?');
+    $stmt->execute([$file]);
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $classId) {
+        if ($me['role'] === 'koordinator') $allowed = true;
+        if ($me['role'] === 'mentor' && scalar_query($pdo, 'SELECT 1 FROM kelas WHERE id_kelas=? AND id_mentor=?', [$classId, $me['id']])) $allowed = true;
+        if ($me['role'] === 'mahasiswa' && scalar_query($pdo, 'SELECT 1 FROM peserta_kelas pk JOIN pendaftaran_mhs pm ON pm.id_pendaftaran=pk.id_pendaftaran WHERE pk.id_kelas=? AND pm.id_user=?', [$classId, $me['id']])) $allowed = true;
     }
+} elseif ($folder === 'template') {
+    $allowed = (bool) scalar_query($pdo, 'SELECT 1 FROM dokumen_template WHERE file_path=? AND (is_active=1 OR ?=\'koordinator\')', [$file, $me['role']]);
 }
-
-$physicalPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR . $file;
-
-if (!is_file($physicalPath)) {
-    // Jika berkas merupakan data seed/simulasi yang belum memiliki file biner fisik, hasilkan dokumen resmi on-the-fly
-    header('Content-Type: text/plain; charset=utf-8');
-    header('Content-Disposition: inline; filename="' . addslashes($file) . '.txt"');
-    echo "=================================================================\n";
-    echo "DOKUMEN TEROTORISASI PORTAL SIAKAD OCEP - UNIVERSITAS BUDI LUHUR\n";
-    echo "=================================================================\n";
-    echo "Kategori Storage : " . strtoupper($folder) . " (Private Storage)\n";
-    echo "Nama Berkas      : " . $file . "\n";
-    echo "Diakses Oleh     : " . $me['name'] . " (" . strtoupper($me['role']) . ")\n";
-    echo "Waktu Akses      : " . date('Y-m-d H:i:s') . " WIB\n";
-    echo "-----------------------------------------------------------------\n";
-    echo "Dokumen ini dilindungi oleh sistem kontrol akses berbasis peran (RBAC).\n";
-    exit;
-}
-
-$ext = strtolower(pathinfo($physicalPath, PATHINFO_EXTENSION));
-$mimeMap = [
-    'pdf' => 'application/pdf',
-    'jpg' => 'image/jpeg',
-    'jpeg' => 'image/jpeg',
-    'png' => 'image/png',
-    'webp' => 'image/webp',
-    'doc' => 'application/msword',
-    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'ppt' => 'application/vnd.ms-powerpoint',
-    'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-];
-$mime = $mimeMap[$ext] ?? 'application/octet-stream';
-$disposition = in_array($ext, ['pdf', 'jpg', 'jpeg', 'png', 'webp'], true) && empty($_GET['download']) ? 'inline' : 'attachment';
-
+if (!$allowed) send_error('Anda tidak memiliki akses ke berkas ini.', 403);
+$path = dirname(__DIR__) . '/uploads/' . $folder . '/' . $file;
+if (!is_file($path)) send_error('Berkas fisik belum tersedia. Hubungi pengelola.', 404);
+$mime = (new finfo(FILEINFO_MIME_TYPE))->file($path) ?: 'application/octet-stream';
+$inline = empty($_GET['download']) && in_array($mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true);
 header('Content-Type: ' . $mime);
-header('Content-Length: ' . filesize($physicalPath));
-header('Content-Disposition: ' . $disposition . '; filename="' . addslashes($file) . '"');
-header('X-Content-Type-Options: nosniff');
-readfile($physicalPath);
-exit;
+header('Content-Length: ' . filesize($path));
+header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file) . '"');
+readfile($path);

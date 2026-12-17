@@ -1,0 +1,721 @@
+[
+  {
+    "scenario": "Public /login at 320px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /login at 375px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /login at 390px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /login at 768px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /login at 1024px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /login at 1280px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /login at 1440px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /login at 1920px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 320px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 375px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 390px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 768px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 1024px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 1280px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 1440px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public /register at 1920px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 320px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 375px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 390px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 768px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 1024px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 1280px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 1440px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Public / at 1920px",
+    "pass": true,
+    "errors": [],
+    "overflow": []
+  },
+  {
+    "scenario": "Unauthenticated route redirects to login",
+    "pass": true
+  },
+  {
+    "scenario": "UI login koordinator",
+    "pass": true
+  },
+  {
+    "scenario": "koordinator/dashboard 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/registrations 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/selection 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/periods 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/classes 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/placement 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/groups 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/sessions 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/materials 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/announcements 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/attendance 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/templates 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/completion 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/history 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/users 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/rolelogs 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/profile 320px",
+    "pass": true,
+    "width": 320,
+    "scrollWidth": 320,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/dashboard 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/registrations 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/selection 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/periods 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/classes 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/placement 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/groups 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/sessions 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/materials 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/announcements 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/attendance 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/templates 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/completion 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/history 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/users 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/rolelogs 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/profile 375px",
+    "pass": true,
+    "width": 375,
+    "scrollWidth": 375,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/dashboard 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/registrations 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/selection 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/periods 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/classes 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/placement 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/groups 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/sessions 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/materials 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/announcements 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/attendance 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/templates 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/completion 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/history 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/users 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/rolelogs 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/profile 390px",
+    "pass": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/dashboard 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/registrations 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/selection 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/periods 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/classes 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/placement 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/groups 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/sessions 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/materials 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/announcements 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/attendance 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/templates 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/completion 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/history 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/users 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/rolelogs 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/profile 768px",
+    "pass": true,
+    "width": 768,
+    "scrollWidth": 768,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/dashboard 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/registrations 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/selection 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/periods 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/classes 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/placement 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/groups 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/sessions 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/materials 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/announcements 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/attendance 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/templates 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  },
+  {
+    "scenario": "koordinator/completion 1024px",
+    "pass": true,
+    "width": 1024,
+    "scrollWidth": 1024,
+    "errors": []
+  }
+]

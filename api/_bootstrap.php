@@ -8,6 +8,14 @@
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
+date_default_timezone_set('Asia/Jakarta');
+require_once __DIR__ . '/_policy.php';
+set_exception_handler(function (Throwable $e): void {
+    error_log('OCEP: ' . $e->getMessage());
+    $status = $e instanceof PDOException && ($e->getCode() === '23000') ? 422 : 500;
+    send_error($status === 422 ? 'Perubahan ditolak karena data masih terkait atau tidak memenuhi aturan integritas.' : 'Permintaan belum dapat diproses. Silakan coba kembali.', $status);
+});
+header('Cache-Control: no-store');
 
 $isDirectFileDownload = (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'file.php')
     || (isset($_GET['action']) && $_GET['action'] === 'export_xlsx');
@@ -39,11 +47,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
     session_name('OCEPSESSID');
     session_set_cookie_params([
         'lifetime' => 86400,
         'path' => '/',
         'httponly' => true,
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'samesite' => 'Lax',
     ]);
     session_start();
@@ -58,6 +69,10 @@ function send_json(array $payload, int $status = 200): void
 
 function send_error(string $message, int $status = 400): void
 {
+    if ($status >= 500) {
+        error_log('OCEP: ' . $message);
+        $message = 'Permintaan belum dapat diproses. Silakan coba kembali.';
+    }
     send_json(['ok' => false, 'error' => $message], $status);
 }
 
@@ -65,6 +80,12 @@ function require_csrf_header(): void
 {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     if (in_array($method, ['POST', 'PUT', 'DELETE'], true)) {
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+        $sameOrigin = $origin === 'http://' . $host || $origin === 'https://' . $host;
+        if ($origin !== '' && !$sameOrigin && !in_array($origin, ['http://localhost:5173', 'http://127.0.0.1:5173'], true)) {
+            send_error('Asal permintaan tidak diizinkan.', 403);
+        }
         $hdr = $_SERVER['HTTP_X_OCEP_REQUEST'] ?? '';
         if ($hdr !== '1') {
             send_error('Permintaan ditolak: Header keamanan X-OCEP-Request tidak valid.', 403);
@@ -93,16 +114,17 @@ function get_pdo(): PDO
     $port = 3306;
     $user = 'root';
     $pass = '';
-    $dbName = 'ocep_db';
+    $dbName = getenv('OCEP_DB_NAME') ?: 'ocep_db';
+    $host = getenv('OCEP_DB_HOST') ?: $host;
+    $port = (int) (getenv('OCEP_DB_PORT') ?: $port);
+    $user = getenv('OCEP_DB_USER') ?: $user;
+    $pass = getenv('OCEP_DB_PASSWORD') ?: $pass;
 
     try {
-        $pdo = new PDO("mysql:host=$host;port=$port;charset=utf8mb4", $user, $pass, [
+        $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbName;charset=utf8mb4", $user, $pass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $pdo->exec("CREATE DATABASE IF NOT EXISTS `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        $pdo->exec("USE `$dbName`");
-        ensure_schema_and_seed($pdo);
         return $pdo;
     } catch (Throwable $e) {
         error_log('OCEP DB Connection Error: ' . $e->getMessage());
@@ -110,35 +132,10 @@ function get_pdo(): PDO
     }
 }
 
-function ensure_schema_and_seed(PDO $pdo, bool $forceReset = false): void
-{
-    if (!$forceReset) {
-        try {
-            $check = $pdo->query("SHOW TABLES LIKE 'peserta_kelas'")->fetchColumn();
-            if ($check) {
-                $roleCount = (int) $pdo->query('SELECT COUNT(*) FROM `roles`')->fetchColumn();
-                if ($roleCount === 4) {
-                    return;
-                }
-            }
-        } catch (Throwable $e) {
-            // Lanjutkan migrasi penuh jika tabel belum lengkap
-        }
-    }
-
-    $sqlFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'ocep_db.sql';
-    if (!is_file($sqlFile)) {
-        throw new RuntimeException('File skema database/ocep_db.sql tidak ditemukan.');
-    }
-    $sql = file_get_contents($sqlFile);
-    $pdo->exec($sql);
-    $pdo->exec('USE `ocep_db`');
-}
-
 function get_role_id(PDO $pdo, string $roleName): int
 {
     $roleName = strtolower(trim($roleName));
-    $stmt = $pdo->prepare('SELECT `id_role` FROM `roles` WHERE `nama_role` = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT `id_role` FROM `roles` WHERE `role_name` = ? LIMIT 1');
     $stmt->execute([$roleName]);
     $id = $stmt->fetchColumn();
     if (!$id) {
@@ -162,6 +159,12 @@ function assert_mentor_owns_class(PDO $pdo, array $me, string $classId): void
 
 function get_active_periode(PDO $pdo): array
 {
+    $selected = $_GET['periodId'] ?? $_SESSION['period_id'] ?? '';
+    if ($selected !== '') {
+        $s = $pdo->prepare('SELECT * FROM periode_ocep WHERE id_periode=?');
+        $s->execute([$selected]);
+        if ($p = $s->fetch()) return $p;
+    }
     $stmt = $pdo->query("
         SELECT * FROM `periode_ocep`
         ORDER BY FIELD(`status_periode`, 'berjalan', 'pendaftaran', 'selesai', 'draft', 'ditutup'), `tanggal_mulai` DESC
@@ -171,15 +174,7 @@ function get_active_periode(PDO $pdo): array
     if ($row) {
         return $row;
     }
-    return [
-        'id_periode' => 'prd-2026-b1',
-        'nama_periode' => 'Batch 1 - Semester Ganjil 2026/2027 (UBL x Japan)',
-        'tanggal_buka_pendaftaran' => '2026-10-01',
-        'tanggal_tutup_pendaftaran' => '2026-10-31',
-        'tanggal_mulai' => '2026-11-01',
-        'tanggal_selesai' => '2026-12-20',
-        'status_periode' => 'berjalan',
-    ];
+    return ['id_periode' => '', 'nama_periode' => '', 'status_periode' => 'draft', 'tanggal_buka_pendaftaran' => null, 'tanggal_tutup_pendaftaran' => null, 'tanggal_mulai' => null, 'tanggal_selesai' => null];
 }
 
 function build_private_file_url(string $folder, string $fileName, string $ownerId): string
@@ -254,7 +249,7 @@ function parse_kelulusan_code(string $input): string
  */
 function map_user_row(array $row, string $viewerRole = 'koordinator'): array
 {
-    $role = $row['nama_role'] ?? 'mahasiswa';
+    $role = $row['role_name'] ?? 'mahasiswa';
     $userId = $row['id_user'];
     $nim = $row['nim'] ?: ($row['kode_identitas'] ?: '-');
     $registeredAt = $row['tgl_daftar'] ?: substr((string) ($row['created_at'] ?? date('Y-m-d')), 0, 10);
@@ -270,27 +265,34 @@ function map_user_row(array $row, string $viewerRole = 'koordinator'): array
                 'name' => $fileKtm !== '' ? basename($fileKtm) : '',
                 'url' => build_private_file_url('ktm', $fileKtm, $userId),
                 'uploadedAt' => $registeredAt,
-                'size' => '410 KB',
+                'size' => '',
             ],
             'jadwal' => [
                 'name' => $fileJadwal !== '' ? basename($fileJadwal) : '',
                 'url' => build_private_file_url('jadwal', $fileJadwal, $userId),
                 'uploadedAt' => $registeredAt,
-                'size' => '310 KB',
+                'size' => '',
             ],
             'komitmen' => [
                 'name' => $fileKomitmen !== '' ? basename($fileKomitmen) : '',
                 'url' => build_private_file_url('komitmen', $fileKomitmen, $userId),
                 'uploadedAt' => $registeredAt,
-                'size' => '485 KB',
+                'size' => '',
                 'statement' => (string) ($row['pernyataan_komitmen'] ?? ''),
                 'templateId' => $row['id_template_komitmen'] ?? 'tpl-1',
             ],
         ];
     }
 
+    foreach ($docs as $type => &$doc) {
+        $path = dirname(__DIR__) . '/uploads/' . $type . '/' . basename($doc['name']);
+        $doc['available'] = $doc['name'] !== '' && is_file($path);
+        $doc['size'] = $doc['available'] ? round(filesize($path) / 1024) . ' KB' : '';
+        $doc['uploadedAt'] = null;
+    }
+    unset($doc);
     $statusVerifCode = $row['status_verif_admin'] ?? 'menunggu';
-    $statusPengajuan = $row['status_pengajuan'] ?? 'diajukan';
+    $statusPengajuan = $row['status_pengajuan'] ?? 'draft';
     $sumberPendaftaran = $row['sumber_pendaftaran'] ?? 'mandiri';
 
     $mapped = [
@@ -346,8 +348,8 @@ function fetch_joined_users(PDO $pdo, ?string $onlyUserId = null): array
     $sql = "
         SELECT
             u.`id_user`, u.`id_role`, u.`kode_identitas`, u.`nama_lengkap`, u.`email`,
-            u.`password`, u.`no_telp`, u.`is_active`, u.`created_at`,
-            r.`nama_role`,
+            u.`no_telp`, u.`is_active`, u.`created_at`,
+            r.`role_name`,
             pm.`id_pendaftaran`, pm.`id_periode`, pm.`no_registrasi`, pm.`nim`, pm.`nama_dosen_pa`,
             pm.`file_ktm`, pm.`file_jadwal`, pm.`id_template_komitmen`, pm.`file_komitmen`,
             pm.`pernyataan_komitmen`, pm.`status_pengajuan`, pm.`sumber_pendaftaran`, pm.`diinput_oleh`,
@@ -382,12 +384,12 @@ function session_user(PDO $pdo): ?array
         return null;
     }
     $rows = fetch_joined_users($pdo, $uid);
-    if (empty($rows)) {
+    if (empty($rows) || !(int) $rows[0]['is_active']) {
         unset($_SESSION['user_id']);
         return null;
     }
     $row = $rows[0];
-    $viewerRole = $row['nama_role'] ?? 'mahasiswa';
+    $viewerRole = $row['role_name'] ?? 'mahasiswa';
     return map_user_row($row, $viewerRole);
 }
 
@@ -414,7 +416,8 @@ function require_roles(PDO $pdo, array $allowedRoles): array
  */
 function data_for_user(PDO $pdo, ?array $me): array
 {
-    $viewerRole = $me['role'] ?? 'koordinator';
+    if (!$me) send_error('Silakan masuk terlebih dahulu.', 401);
+    $viewerRole = $me['role'];
     $allUserRows = fetch_joined_users($pdo);
     $users = [];
 
@@ -427,7 +430,7 @@ function data_for_user(PDO $pdo, ?array $me): array
     } elseif ($me && $viewerRole === 'kaprodi') {
         // Kaprodi melihat pendaftaran yang status verifikasi administrasinya sudah 'valid' atau yang diinput oleh Kaprodi, serta akun staf
         foreach ($allUserRows as $r) {
-            $rRole = $r['nama_role'] ?? 'mahasiswa';
+            $rRole = $r['role_name'] ?? 'mahasiswa';
             if ($rRole !== 'mahasiswa') {
                 $users[] = map_user_row($r, 'kaprodi');
             } else {
@@ -478,7 +481,7 @@ function data_for_user(PDO $pdo, ?array $me): array
         'mentor' => $c['nama_mentor_display'] ?: ($c['mentor_user_name'] ?: 'Tim Mentor OCEP'),
         'quota' => (int) $c['kuota_maksimal'],
         'zoomLink' => $c['link_zoom_kelas'] ?? '',
-        'level' => $c['level_kelas'] ?? 'Intermediate Conversational',
+        'level' => $c['level_kelas'] ?? '',
     ], $classRows);
 
     // Kelompok Diskusi
@@ -645,10 +648,11 @@ function data_for_user(PDO $pdo, ?array $me): array
                 pm.`id_pendaftaran`, pm.`id_user`, pm.`id_periode`, pm.`no_registrasi`, pm.`nim`,
                 pm.`nama_dosen_pa`, pm.`status_pengajuan`, pm.`sumber_pendaftaran`,
                 pm.`status_verif_admin`, pm.`catatan_verif_admin`, pm.`status_seleksi_prodi`,
+                pm.`id_admin_verifikator`, pm.`tgl_verif_admin`, pm.`id_kaprodi_seleksi`, pm.`tgl_seleksi_prodi`, pm.`id_kaprodi_penanggung_jawab`, pm.`tgl_pengajuan`,
                 pm.`catatan_seleksi_prodi`, pm.`tgl_daftar`,
                 u.`nama_lengkap`, u.`email`, u.`no_telp`,
                 pr.`nama_periode`, pr.`status_periode`,
-                pk.`id_peserta`, pk.`id_kelas`, pk.`id_kelompok`, pk.`status_kelulusan`, pk.`catatan_kelulusan`, pk.`disetujui_pada`,
+                pk.`id_peserta`, pk.`id_kelas`, pk.`id_kelompok`, pk.`status_kelulusan`, pk.`catatan_kelulusan`, pk.`disetujui_pada`, pk.`disetujui_oleh`,
                 k.`nama_kelas`
             FROM `pendaftaran_mhs` pm
             INNER JOIN `users` u ON u.`id_user` = pm.`id_user`
@@ -689,6 +693,13 @@ function data_for_user(PDO $pdo, ?array $me): array
                 'groupId' => $r['id_kelompok'] ?? '',
             ];
             if ($viewerRole !== 'mahasiswa') {
+                $item['verifierId'] = $r['id_admin_verifikator'];
+                $item['verifiedAt'] = $r['tgl_verif_admin'];
+                $item['selectorId'] = $r['id_kaprodi_seleksi'];
+                $item['selectedAt'] = $r['tgl_seleksi_prodi'];
+                $item['assignedKaprodiId'] = $r['id_kaprodi_penanggung_jawab'];
+                $item['submittedAt'] = $r['tgl_pengajuan'];
+                $item['completionActorId'] = $r['disetujui_oleh'];
                 $item['statusSeleksiProdi'] = $r['status_seleksi_prodi'];
                 $item['selectionStatus'] = format_seleksi_label($r['status_seleksi_prodi']);
                 $item['catatanSeleksiProdi'] = $r['catatan_seleksi_prodi'] ?? '';
@@ -706,10 +717,12 @@ function data_for_user(PDO $pdo, ?array $me): array
     if ($me && $viewerRole === 'koordinator') {
         $logRows = $pdo->query("
             SELECT l.*, ut.`nama_lengkap` AS `target_name`, ut.`email` AS `target_email`,
-                   ua.`nama_lengkap` AS `actor_name`
+                   ua.`nama_lengkap` AS `actor_name`, rl.role_name AS old_role_name, rb.role_name AS new_role_name
             FROM `log_perubahan_role` l
             LEFT JOIN `users` ut ON ut.`id_user` = l.`id_user_target`
             LEFT JOIN `users` ua ON ua.`id_user` = l.`diubah_oleh`
+            LEFT JOIN roles rl ON rl.id_role=l.role_lama
+            LEFT JOIN roles rb ON rb.id_role=l.role_baru
             ORDER BY l.`tgl_perubahan` DESC
             LIMIT 50
         ")->fetchAll();
@@ -718,26 +731,61 @@ function data_for_user(PDO $pdo, ?array $me): array
             'targetUserId' => $l['id_user_target'],
             'targetName' => $l['target_name'] ?? $l['id_user_target'],
             'targetEmail' => $l['target_email'] ?? '',
-            'oldRole' => $l['role_lama'],
-            'newRole' => $l['role_baru'],
+            'oldRole' => $l['old_role_name'],
+            'newRole' => $l['new_role_name'],
             'changedBy' => $l['actor_name'] ?? $l['diubah_oleh'],
             'changedAt' => $l['tgl_perubahan'],
         ], $logRows);
     }
 
+    if ($viewerRole === 'mentor') {
+        $classes = array_values(array_filter($classes, fn($c) => $c['mentorId'] === $me['id']));
+        $classIds = array_column($classes, 'id');
+        $users = array_values(array_filter($users, fn($u) => $u['id'] === $me['id'] || ($u['role'] === 'mahasiswa' && in_array($u['classId'], $classIds, true))));
+        foreach ($users as &$u) {
+            unset($u['documents'], $u['catatanSeleksiProdi'], $u['catatanVerifAdmin']);
+        }
+        unset($u);
+    } elseif ($viewerRole === 'mahasiswa') {
+        $ownClassIds = array_values(array_unique(array_filter(array_column($regHistory, 'classId'))));
+        $classes = array_values(array_filter($classes, fn($c) => in_array($c['id'], $ownClassIds, true)));
+        $classIds = array_column($classes, 'id');
+        $ownGroups = array_column($regHistory, 'groupId');
+        $groups = array_values(array_filter($groups, fn($g) => in_array($g['id'], $ownGroups, true)));
+    } elseif ($viewerRole === 'kaprodi') {
+        $scope = $pdo->prepare('SELECT id_user,id_pendaftaran FROM pendaftaran_mhs WHERE COALESCE(id_kaprodi_penanggung_jawab,diinput_oleh)=?');
+        $scope->execute([$me['id']]);
+        $scoped = $scope->fetchAll();
+        $ids = array_column($scoped, 'id_user');
+        $users = array_values(array_filter($users, fn($u) => $u['id'] === $me['id'] || in_array($u['id'], $ids, true)));
+        $regHistory = array_values(array_filter($regHistory, fn($r) => in_array($r['id'], array_column($scoped, 'id_pendaftaran'), true)));
+        $classIds = array_values(array_unique(array_filter(array_column($regHistory, 'classId'))));
+        $classes = array_values(array_filter($classes, fn($c) => in_array($c['id'], $classIds, true)));
+        $materials = [];
+        $announcements = [];
+    } else {
+        $classIds = array_column($classes, 'id');
+    }
+    if ($viewerRole !== 'koordinator') {
+        foreach ($periods as &$period) unset($period['createdBy']);
+        unset($period);
+        $groups = array_values(array_filter($groups, fn($g) => in_array($g['classId'], $classIds, true)));
+        $materials = array_values(array_filter($materials, fn($m) => in_array($m['classId'], $classIds, true)));
+        $sessions = array_values(array_filter($sessions, fn($s) => in_array($s['classId'], $classIds, true)));
+        $attendance = array_values(array_filter($attendance, fn($a) => in_array($a['classId'], $classIds, true) && ($viewerRole !== 'kaprodi' || in_array($a['studentId'], $ids, true))));
+        if ($viewerRole === 'mentor') $regHistory = array_values(array_filter($regHistory, fn($r) => in_array($r['classId'], $classIds, true)));
+        $periodIds = array_values(array_unique(array_merge(array_column($classes, 'periodId'), array_column($regHistory, 'periodId'))));
+        $announcements = array_values(array_filter($announcements, fn($a) => $a['classId'] !== '' ? in_array($a['classId'], $classIds, true) : ($a['periodId'] === '' || in_array($a['periodId'], $periodIds, true))));
+        $periods = array_values(array_filter($periods, fn($p) => $p['status'] !== 'draft' || in_array($p['id'], $periodIds, true)));
+    }
+    $visibleActive = null;
+    foreach ($periods as $p) if ($p['id'] === $activePeriode['id_periode']) $visibleActive = $p;
+    $visibleActive = $visibleActive ?? ($periods[0] ?? null);
     return [
         'users' => $users,
         'registrations' => $regHistory,
         'periods' => $periods,
-        'activePeriod' => [
-            'id' => $activePeriode['id_periode'],
-            'name' => $activePeriode['nama_periode'],
-            'status' => $activePeriode['status_periode'],
-            'openRegDate' => $activePeriode['tanggal_buka_pendaftaran'],
-            'closeRegDate' => $activePeriode['tanggal_tutup_pendaftaran'],
-            'startDate' => $activePeriode['tanggal_mulai'],
-            'endDate' => $activePeriode['tanggal_selesai'],
-        ],
+        'activePeriod' => $visibleActive,
         'classes' => $classes,
         'groups' => $groups,
         'materials' => $materials,
